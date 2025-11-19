@@ -7,6 +7,25 @@
     "expandedProjectPaths": [
     ],
     "fileStates": {
+        "Level-01.tmx": {
+            "scale": 1,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 330,
+                "y": 78
+            }
+        },
+        "Level-02.tmx": {
+            "expandedObjectLayers": [
+                2
+            ],
+            "scale": 1.6803124999999999,
+            "selectedLayer": 1,
+            "viewCenter": {
+                "x": 320.1785382183374,
+                "y": 183.8943648874838
+            }
+        }
     },
     "last.imagePath": "K:/B2205987/Project/ct312hm01-project-DrStone113/assets/images/Terrain",
     "map.height": 23,
