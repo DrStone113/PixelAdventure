@@ -4,6 +4,7 @@ import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
+import 'package:flame_audio/flame_audio.dart';
 
 class Checkpoint extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
@@ -47,6 +48,7 @@ class Checkpoint extends SpriteAnimationComponent
   void _reachedCheckpoint(Player player) async {
     reachedCheckpoint = true;
     player.startingPosition = Vector2(position.x, position.y);
+    if (game.playSounds) FlameAudio.play('checkpoint.wav', volume: game.soundVolume);
     
     animation = SpriteAnimation.fromFrameData(
       game.images.fromCache('Items/Checkpoints/Checkpoint/Checkpoint (Flag Out) (64x64).png'),

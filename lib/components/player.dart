@@ -9,6 +9,7 @@ import 'package:ct312h_project/components/utils.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/services.dart';
 
 enum PlayerState { idle, running, falling, jumping, hit, appearing, disappearing }
@@ -83,7 +84,9 @@ class Player extends SpriteAnimationGroupComponent
     horizontalMovement += isLeftKeyPressed ? -1 : 0;
     horizontalMovement += isRightKeyPressed ? 1 : 0;
 
-    hasJumped = keysPressed.contains(LogicalKeyboardKey.space);
+    if (keysPressed.contains(LogicalKeyboardKey.space)) {
+      hasJumped = true;
+    }
 
     return super.onKeyEvent(event, keysPressed);
   }
@@ -234,6 +237,7 @@ class Player extends SpriteAnimationGroupComponent
   }
   
   void _playerJump(double dt) {
+    if (game.playSounds) FlameAudio.play('jump.wav', volume: game.soundVolume);
     velocity.y = -_jumpForce;
     position.y += velocity.y * dt;
     isOnGround = false;
@@ -241,12 +245,14 @@ class Player extends SpriteAnimationGroupComponent
   }
 
   void _respawn() async {
+    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
     gotHit = true;
     current = PlayerState.hit;
 
     await animationTicker?.completed;
     animationTicker?.reset();
 
+    if (game.playSounds) FlameAudio.play('disappear.wav', volume: game.soundVolume);
     scale.x = 1;
     position = startingPosition - Vector2.all(32);
     current = PlayerState.appearing;
