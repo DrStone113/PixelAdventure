@@ -1,13 +1,16 @@
 import 'dart:async';
-import 'dart:io';
 
+import 'package:ct312h_project/components/background_tile.dart';
 import 'package:ct312h_project/components/collision_block.dart';
+import 'package:ct312h_project/components/fruit.dart';
 import 'package:ct312h_project/components/player.dart';
+import 'package:ct312h_project/pixel_adventure.dart';
+import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 
-class Level extends World {
+class Level extends World with HasGameReference<PixelAdventure>, CollisionCallbacks {
   final String levelName;
   final Player player;
   Level({required this.levelName, required this.player});
@@ -20,6 +23,40 @@ class Level extends World {
 
     add(level);
 
+    _scrollingBackground();
+    _spawningObject();
+    _addCollisions();
+
+    
+    
+    return super.onLoad();
+  }
+  
+  void _scrollingBackground() {
+    final backgroundLayer = level.tileMap.getLayer('Background');
+
+    const tileSize = 64;
+
+    final numTilesY = (game.size.y / tileSize).floor();
+    final numTilesX = (game.size.x / tileSize).floor();
+
+    if(backgroundLayer != null) {
+      final backgroundColor = backgroundLayer.properties.getValue('BackgroundColor');
+      
+      for(double y = 0; y < game.size.y / numTilesY; y++) {
+        for(double x = 0; x < numTilesX; x++) {
+          final backgroundTile = BackgroundTile(
+            color: backgroundColor ?? 'Gray',
+            position: Vector2(x * tileSize, y * tileSize),
+          );
+
+        add(backgroundTile);
+        }
+      }
+    }
+  }
+  
+  void _spawningObject() {
     final spawnPointsLayer = level.tileMap.getLayer<ObjectGroup>('Spawnpoints');
 
     for (final spawnPoint in spawnPointsLayer!.objects) {
@@ -28,9 +65,20 @@ class Level extends World {
           player.position = Vector2(spawnPoint.x, spawnPoint.y);
           add(player);
           break;
+        case 'Fruit':
+        final fruit = Fruit(
+          fruit: spawnPoint.name,
+          position: Vector2(spawnPoint.x, spawnPoint.y),
+          size: Vector2(spawnPoint.width, spawnPoint.height),
+        );
+        add(fruit);
+        break;
         default:
       }
     }
+  }
+  
+  void _addCollisions() {
     final collisionsLayer = level.tileMap.getLayer<ObjectGroup>('Collisions');
     
     if(collisionsLayer != null) {
@@ -56,6 +104,5 @@ class Level extends World {
       }
     }
     player.collisionBlocks = collisionBlocks;
-    return super.onLoad();
   }
 }

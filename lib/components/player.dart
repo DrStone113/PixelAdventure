@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:ct312h_project/components/collision_block.dart';
-import 'package:ct312h_project/components/player_hitbox.dart';
+import 'package:ct312h_project/components/custom_hitbox.dart';
+import 'package:ct312h_project/components/fruit.dart';
 import 'package:ct312h_project/components/utils.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
@@ -12,7 +13,7 @@ enum PlayerState { idle, running, falling, jumping }
 
 
 class Player extends SpriteAnimationGroupComponent
-    with HasGameReference<PixelAdventure>, KeyboardHandler {
+    with HasGameReference<PixelAdventure>, KeyboardHandler, CollisionCallbacks {
   String character;
   Player({position, this.character = 'Ninja Frog'}) : super(position: position);
 
@@ -32,7 +33,12 @@ class Player extends SpriteAnimationGroupComponent
   bool isOnGround = false;
   bool hasJumped = false;
   List<CollisionBlock> collisionBlocks = [];
-  PlayerHitbox hitbox = PlayerHitbox(offsetX: 10, offsetY: 4, width: 14, height: 28);
+  CustomHitbox hitbox = CustomHitbox(
+    offsetX: 10, 
+    offsetY: 4, 
+    width: 14, 
+    height: 28
+    );
 
   @override
   FutureOr<void> onLoad() {
@@ -73,6 +79,12 @@ class Player extends SpriteAnimationGroupComponent
     }
 
     return super.onKeyEvent(event, keysPressed);
+  }
+
+  @override
+  void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
+    if(other is Fruit) other.collidingWithPlayer();
+    super.onCollision(intersectionPoints, other);
   }
 
   void _loadAllAnimations() {
