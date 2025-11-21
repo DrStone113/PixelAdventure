@@ -4,6 +4,7 @@ import 'package:ct312h_project/components/background_tile.dart';
 import 'package:ct312h_project/components/checkpoint.dart';
 import 'package:ct312h_project/components/collision_block.dart';
 import 'package:ct312h_project/components/fruit.dart';
+import 'package:ct312h_project/components/level_completion.dart';
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/saw.dart';
 import 'package:ct312h_project/components/spike.dart';
@@ -107,6 +108,13 @@ class Level extends World with HasGameReference<PixelAdventure>, CollisionCallba
             size: Vector2(spawnPoint.width, spawnPoint.height),
           );
           add(checkpoint);
+          break;
+        case 'End':
+          final end = LevelCompletion(
+            position: Vector2(spawnPoint.x, spawnPoint.y),
+            size: Vector2(spawnPoint.width, spawnPoint.height),
+          );
+          add(end);
           break;
         default:
       }

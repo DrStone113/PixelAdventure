@@ -11,7 +11,7 @@ import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/services.dart';
 
-enum PlayerState { idle, running, falling, jumping, hit, appearing }
+enum PlayerState { idle, running, falling, jumping, hit, appearing, disappearing }
 
 
 class Player extends SpriteAnimationGroupComponent
@@ -26,6 +26,7 @@ class Player extends SpriteAnimationGroupComponent
   late final SpriteAnimation fallingAnimation;
   late final SpriteAnimation hitAnimation;
   late final SpriteAnimation appearingAnimation;
+  late final SpriteAnimation disappearingAnimation;
   
 
   final double _gravity = 9.8;
@@ -38,6 +39,7 @@ class Player extends SpriteAnimationGroupComponent
   bool isOnGround = false;
   bool hasJumped = false;
   bool gotHit = false;
+  bool reachedCheckpoint = false;
   List<CollisionBlock> collisionBlocks = [];
   CustomHitbox hitbox = CustomHitbox(
     offsetX: 10, 
@@ -60,7 +62,7 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void update(double dt) {
-    if (!gotHit) {
+    if (!gotHit && !reachedCheckpoint) {
       _updatePlayerState();
       _updatePlayerMovement(dt);
       _checkHorizontalCollisions();
@@ -73,19 +75,15 @@ class Player extends SpriteAnimationGroupComponent
   @override
   bool onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keysPressed) {
     horizontalMovement = 0;
-    final isLeftKeyPressed =
-        keysPressed.contains(LogicalKeyboardKey.keyA) ||
+    final isLeftKeyPressed = keysPressed.contains(LogicalKeyboardKey.keyA) ||
         keysPressed.contains(LogicalKeyboardKey.arrowLeft);
-    final isRightKeyPressed =
-        keysPressed.contains(LogicalKeyboardKey.keyD) ||
+    final isRightKeyPressed = keysPressed.contains(LogicalKeyboardKey.keyD) ||
         keysPressed.contains(LogicalKeyboardKey.arrowRight);
 
     horizontalMovement += isLeftKeyPressed ? -1 : 0;
     horizontalMovement += isRightKeyPressed ? 1 : 0;
-    
-    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.space) {
-      hasJumped = true;
-    }
+
+    hasJumped = keysPressed.contains(LogicalKeyboardKey.space);
 
     return super.onKeyEvent(event, keysPressed);
   }
@@ -104,6 +102,7 @@ class Player extends SpriteAnimationGroupComponent
     fallingAnimation = _spriteAmimation('Fall', 1);
     hitAnimation = _spriteAmimation('Hit', 7)..loop = false;
     appearingAnimation = _specialSpriteAnimation('Appearing', 7);
+    disappearingAnimation = _specialSpriteAnimation('Desappearing', 7);
 
     //List of all animations
     animations = {
@@ -113,6 +112,7 @@ class Player extends SpriteAnimationGroupComponent
       PlayerState.jumping: jumpingAnimation,
       PlayerState.hit: hitAnimation,
       PlayerState.appearing: appearingAnimation,
+      PlayerState.disappearing: disappearingAnimation,
     };
 
     //Set current aniamation
@@ -153,10 +153,11 @@ class Player extends SpriteAnimationGroupComponent
   }
 
   void _updatePlayerMovement(double dt) {
-    double dirX = horizontalMovement;
+    if (hasJumped && isOnGround) _playerJump(dt);
 
-    if (dirX == 0) {
-      // Cần truy cập biến joystick từ game. Đảm bảo joystick đã được khai báo public bên PixelAdventure
+    // Handle joystick input
+    double dirX = horizontalMovement;
+    if (game.showMobileControls && dirX == 0) {
       switch (game.joystick.direction) {
         case JoystickDirection.left:
         case JoystickDirection.upLeft:
@@ -173,13 +174,8 @@ class Player extends SpriteAnimationGroupComponent
           break;
       }
     }
-    if(hasJumped && isOnGround) {
-      _playerJump(dt);
-    }
 
-    //if(velocity.y >_gravity) isOnGround = false;
-
-    velocity.x = dirX * moveSpeed; 
+    velocity.x = dirX * moveSpeed;
     position.x += velocity.x * dt;
   }
   

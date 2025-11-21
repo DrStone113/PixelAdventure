@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/level.dart';
@@ -14,6 +13,7 @@ class PixelAdventure extends FlameGame with HasKeyboardHandlerComponents, DragCa
   late final CameraComponent cam;
   Player player = Player(character: 'Pink Man');
   late JoystickComponent joystick;
+  bool showMobileControls = true;
 
   @override
   Future<void> onLoad() async {
@@ -31,7 +31,10 @@ class PixelAdventure extends FlameGame with HasKeyboardHandlerComponents, DragCa
 
     addAll([cam, world]);
 
-    addJoystick();
+    if (showMobileControls) {
+      addJoystick();
+      addJumpButton();
+    }
 
     return super.onLoad();
   }
@@ -44,15 +47,19 @@ class PixelAdventure extends FlameGame with HasKeyboardHandlerComponents, DragCa
 
   void addJoystick() {
     joystick = JoystickComponent(
-      priority: 10,
       knob: SpriteComponent(sprite: Sprite(images.fromCache('HUD/Knob.png'))),
       background: SpriteComponent(
         sprite: Sprite(images.fromCache('HUD/Joystick.png')),
       ),
-      margin: const EdgeInsets.only(left: 32, bottom: 32),
+      margin: const EdgeInsets.only(left: 16, bottom: 16),
     );
 
     add(joystick);
+  }
+
+  void addJumpButton() {
+    final jumpButton = JumpButton();
+    add(jumpButton);
   }
 
   void updateJoystick() {
@@ -71,5 +78,35 @@ class PixelAdventure extends FlameGame with HasKeyboardHandlerComponents, DragCa
         player.horizontalMovement = 0;
         break;
     }
+  }
+}
+
+class JumpButton extends SpriteComponent with HasGameReference<PixelAdventure>, TapCallbacks {
+  JumpButton();
+
+  final margin = 16.0;
+  final buttonSize = 64.0;
+
+  @override
+  FutureOr<void> onLoad() {
+    sprite = Sprite(game.images.fromCache('HUD/JumpButton.png'));
+    priority = 100;
+    size = Vector2.all(buttonSize);
+    return super.onLoad();
+  }
+
+  @override
+  void update(double dt) {
+    position = Vector2(
+      game.size.x - margin - buttonSize,
+      game.size.y - margin - buttonSize,
+    );
+    super.update(dt);
+  }
+
+  @override
+  void onTapDown(TapDownEvent event) {
+    game.player.hasJumped = true;
+    super.onTapDown(event);
   }
 }

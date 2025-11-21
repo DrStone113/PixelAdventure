@@ -71,6 +71,7 @@ flutter:
     - assets/images/HUD/
     - assets/images/Items/Fruits/
     - assets/images/Items/Checkpoints/Checkpoint/
+    - assets/images/Items/Checkpoints/End/
     - assets/images/Traps/Saw/
     - assets/images/Traps/Spikes/
   #   - images/a_dot_burr.jpeg
