@@ -4,10 +4,11 @@ import 'package:ct312h_project/components/background_tile.dart';
 import 'package:ct312h_project/components/collision_block.dart';
 import 'package:ct312h_project/components/fruit.dart';
 import 'package:ct312h_project/components/player.dart';
+import 'package:ct312h_project/components/saw.dart';
+import 'package:ct312h_project/components/spike.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
-import 'package:flame/game.dart';
 import 'package:flame_tiled/flame_tiled.dart';
 
 class Level extends World with HasGameReference<PixelAdventure>, CollisionCallbacks {
@@ -66,13 +67,39 @@ class Level extends World with HasGameReference<PixelAdventure>, CollisionCallba
           add(player);
           break;
         case 'Fruit':
-        final fruit = Fruit(
-          fruit: spawnPoint.name,
-          position: Vector2(spawnPoint.x, spawnPoint.y),
-          size: Vector2(spawnPoint.width, spawnPoint.height),
-        );
-        add(fruit);
-        break;
+          final fruit = Fruit(
+            fruit: spawnPoint.name,
+            position: Vector2(spawnPoint.x, spawnPoint.y),
+            size: Vector2(spawnPoint.width, spawnPoint.height),
+          );
+          add(fruit);
+          break;
+        case 'Saw':
+          final isVertical = spawnPoint.properties.getValue('isVertical') ?? false;
+          final offNeg = spawnPoint.properties.getValue('offNeg')?.toDouble() ?? 0.0;
+          final offPos = spawnPoint.properties.getValue('offPos')?.toDouble() ?? 0.0;
+          final saw = Saw(
+            isVertical: isVertical,
+            offNeg: offNeg,
+            offPos: offPos,
+            position: Vector2(spawnPoint.x, spawnPoint.y),
+            size: Vector2(spawnPoint.width, spawnPoint.height),
+          );
+          add(saw);
+          break;
+        case 'Spike':
+          final width = spawnPoint.width;
+          final height = spawnPoint.height;
+          final numSpikes = (width / 16).round();
+          
+          for (int i = 0; i < numSpikes; i++) {
+            final spike = Spike(
+              position: Vector2(spawnPoint.x + i * 16, spawnPoint.y),
+              size: Vector2(16, height),
+            );
+            add(spike);
+          }
+          break;
         default:
       }
     }

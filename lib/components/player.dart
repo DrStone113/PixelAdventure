@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:ct312h_project/components/collision_block.dart';
 import 'package:ct312h_project/components/custom_hitbox.dart';
 import 'package:ct312h_project/components/fruit.dart';
+import 'package:ct312h_project/components/saw.dart';
+import 'package:ct312h_project/components/spike.dart';
 import 'package:ct312h_project/components/utils.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flutter/services.dart';
 
-enum PlayerState { idle, running, falling, jumping }
+enum PlayerState { idle, running, falling, jumping, hit, appearing }
 
 
 class Player extends SpriteAnimationGroupComponent
@@ -22,6 +24,8 @@ class Player extends SpriteAnimationGroupComponent
   late final SpriteAnimation runningAnimation;
   late final SpriteAnimation jumpingAnimation;
   late final SpriteAnimation fallingAnimation;
+  late final SpriteAnimation hitAnimation;
+  late final SpriteAnimation appearingAnimation;
   
 
   final double _gravity = 9.8;
@@ -29,9 +33,11 @@ class Player extends SpriteAnimationGroupComponent
   final double _terminalVelocity = 300;
   double horizontalMovement = 0;
   double moveSpeed = 100;
+  Vector2 startingPosition = Vector2.zero();
   Vector2 velocity = Vector2.zero();
   bool isOnGround = false;
   bool hasJumped = false;
+  bool gotHit = false;
   List<CollisionBlock> collisionBlocks = [];
   CustomHitbox hitbox = CustomHitbox(
     offsetX: 10, 
@@ -44,6 +50,7 @@ class Player extends SpriteAnimationGroupComponent
   FutureOr<void> onLoad() {
     _loadAllAnimations();
     //debugMode = true;
+    startingPosition = Vector2(position.x, position.y);
     add(RectangleHitbox(
       position: Vector2(hitbox.offsetX, hitbox.offsetY),
       size: Vector2(hitbox.width, hitbox.height),
@@ -53,11 +60,13 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void update(double dt) {
-    _updatePlayerState();
-    _updatePlayerMovement(dt);
-    _checkHorizontalCollisions();
-    _applyGravity(dt);
-    _checkVerticalCollisions();
+    if (!gotHit) {
+      _updatePlayerState();
+      _updatePlayerMovement(dt);
+      _checkHorizontalCollisions();
+      _applyGravity(dt);
+      _checkVerticalCollisions();
+    }
     super.update(dt);
   }
 
@@ -83,18 +92,18 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
-    if(other is Fruit) other.collidingWithPlayer();
+    if (other is Fruit) other.collidingWithPlayer();
+    if (other is Saw || other is Spike) _respawn();
     super.onCollision(intersectionPoints, other);
   }
 
   void _loadAllAnimations() {
     idleAnimation = _spriteAmimation('Idle', 11);
-
     runningAnimation = _spriteAmimation('Run', 12);
-
     jumpingAnimation = _spriteAmimation('Jump', 1);
-
     fallingAnimation = _spriteAmimation('Fall', 1);
+    hitAnimation = _spriteAmimation('Hit', 7)..loop = false;
+    appearingAnimation = _specialSpriteAnimation('Appearing', 7);
 
     //List of all animations
     animations = {
@@ -102,6 +111,8 @@ class Player extends SpriteAnimationGroupComponent
       PlayerState.running: runningAnimation,
       PlayerState.falling: fallingAnimation,
       PlayerState.jumping: jumpingAnimation,
+      PlayerState.hit: hitAnimation,
+      PlayerState.appearing: appearingAnimation,
     };
 
     //Set current aniamation
@@ -232,6 +243,36 @@ class Player extends SpriteAnimationGroupComponent
     isOnGround = false;
     hasJumped = false;
   }
-  
-  
+
+  void _respawn() async {
+    gotHit = true;
+    current = PlayerState.hit;
+
+    await animationTicker?.completed;
+    animationTicker?.reset();
+
+    scale.x = 1;
+    position = startingPosition - Vector2.all(32);
+    current = PlayerState.appearing;
+
+    await animationTicker?.completed;
+    animationTicker?.reset();
+
+    velocity = Vector2.zero();
+    position = startingPosition;
+    _updatePlayerState();
+    Future.delayed(const Duration(milliseconds: 400), () => gotHit = false);
+  }
+
+  SpriteAnimation _specialSpriteAnimation(String state, int amount) {
+    return SpriteAnimation.fromFrameData(
+      game.images.fromCache('Main Characters/$state (96x96).png'),
+      SpriteAnimationData.sequenced(
+        amount: amount,
+        stepTime: stepTime,
+        textureSize: Vector2.all(96),
+        loop: false,
+      ),
+    );
+  }
 }

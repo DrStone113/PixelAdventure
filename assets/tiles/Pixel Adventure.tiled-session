@@ -25,6 +25,9 @@
                 "x": 320.1785382183374,
                 "y": 183.8943648874838
             }
+        },
+        "Pixel Adventure.tsx": {
+            "scaleInDock": 1
         }
     },
     "last.imagePath": "K:/B2205987/Project/ct312hm01-project-DrStone113/assets/images/Terrain",
@@ -36,6 +39,7 @@
     "openFiles": [
     ],
     "project": "Pixel Adventure.tiled-project",
+    "property.type": "float",
     "recentFiles": [
     ],
     "tileset.lastUsedFormat": "tsx",
