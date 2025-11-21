@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ct312h_project/components/background_tile.dart';
+import 'package:ct312h_project/components/checkpoint.dart';
 import 'package:ct312h_project/components/collision_block.dart';
 import 'package:ct312h_project/components/fruit.dart';
 import 'package:ct312h_project/components/player.dart';
@@ -99,6 +100,13 @@ class Level extends World with HasGameReference<PixelAdventure>, CollisionCallba
             );
             add(spike);
           }
+          break;
+        case 'Checkpoint':
+          final checkpoint = Checkpoint(
+            position: Vector2(spawnPoint.x, spawnPoint.y),
+            size: Vector2(spawnPoint.width, spawnPoint.height),
+          );
+          add(checkpoint);
           break;
         default:
       }
