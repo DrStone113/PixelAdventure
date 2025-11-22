@@ -1,0 +1,55 @@
+import 'dart:async';
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:ct312h_project/pixel_adventure.dart'; // Sửa package nếu cần
+import 'package:flutter/material.dart'; // Cần cái này để dùng màu Colors.red
+
+class JumpButton extends SpriteComponent
+    with HasGameReference<PixelAdventure>, TapCallbacks {
+  final margin = 32.0;
+  final buttonSize = 64.0;
+
+  JumpButton();
+
+  @override
+  FutureOr<void> onLoad() {
+    // 1. Load ảnh
+    try {
+      sprite = Sprite(game.images.fromCache('HUD/JumpButton.png'));
+    } catch (e) {
+      print("Lỗi load ảnh: $e");
+    }
+
+    // 2. Set độ ưu tiên cao nhất để nổi lên trên map
+    priority = 1000;
+
+    // 3. XÓA DÒNG positionType NÀY ĐI -> // positionType = PositionType.viewport;
+
+    // 4. Các thiết lập vị trí
+    anchor = Anchor.bottomRight;
+    size = Vector2.all(buttonSize);
+
+    // Tính toán vị trí
+    position = Vector2(
+      game.cam.viewport.virtualSize.x - margin,
+      game.cam.viewport.virtualSize.y - margin,
+    );
+
+    return super.onLoad();
+  }
+
+  @override
+  void onTapDown(TapDownEvent event) {
+    print("DEBUG: Đã bấm vào nút Jump!"); // In ra để biết có bấm trúng không
+    if (game.player.isOnGround) {
+      game.player.hasJumped = true;
+    }
+    super.onTapDown(event);
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
+    game.player.hasJumped = false;
+    super.onTapUp(event);
+  }
+}

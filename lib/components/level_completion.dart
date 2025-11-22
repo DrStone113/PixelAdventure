@@ -8,24 +8,20 @@ import 'package:flame_audio/flame_audio.dart';
 
 class LevelCompletion extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
-  LevelCompletion({
-    position,
-    size,
-  }) : super(
-          position: position,
-          size: size,
-        );
+  LevelCompletion({position, size}) : super(position: position, size: size);
 
   bool reachedEnd = false;
 
   @override
   FutureOr<void> onLoad() {
     // debugMode = true;
-    add(RectangleHitbox(
-      position: Vector2(18, 56),
-      size: Vector2(12, 8),
-      collisionType: CollisionType.passive,
-    ));
+    add(
+      RectangleHitbox(
+        position: Vector2(18, 56),
+        size: Vector2(12, 8),
+        collisionType: CollisionType.passive,
+      ),
+    );
 
     animation = SpriteAnimation.fromFrameData(
       game.images.fromCache('Items/Checkpoints/End/End (Idle).png'),
@@ -40,7 +36,9 @@ class LevelCompletion extends SpriteAnimationComponent
 
   @override
   void onCollisionStart(
-      Set<Vector2> intersectionPoints, PositionComponent other) {
+    Set<Vector2> intersectionPoints,
+    PositionComponent other,
+  ) {
     if (other is player_component.Player && !reachedEnd) _reachedEnd(other);
     super.onCollisionStart(intersectionPoints, other);
   }
@@ -48,8 +46,9 @@ class LevelCompletion extends SpriteAnimationComponent
   void _reachedEnd(player_component.Player player) async {
     reachedEnd = true;
     player.reachedCheckpoint = true;
-    if (game.playSounds) FlameAudio.play('disappear.wav', volume: game.soundVolume);
-    
+    if (game.playSounds)
+      FlameAudio.play('disappear.wav', volume: game.soundVolume);
+
     animation = SpriteAnimation.fromFrameData(
       game.images.fromCache('Items/Checkpoints/End/End (Pressed) (64x64).png'),
       SpriteAnimationData.sequenced(
@@ -81,5 +80,6 @@ class LevelCompletion extends SpriteAnimationComponent
 
     // TODO: Load next level or show completion screen
     player.removeFromParent();
+    game.levelCompleted();
   }
 }

@@ -105,7 +105,7 @@ class Player extends SpriteAnimationGroupComponent
   void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
     if (reachedCheckpoint) return;
     if (other is Fruit) other.collidingWithPlayer();
-    if (other is Saw || other is Spike) _respawn();
+    if (other is Saw || other is Spike) respawn();
     super.onCollision(intersectionPoints, other);
   }
 
@@ -258,7 +258,7 @@ class Player extends SpriteAnimationGroupComponent
     hasJumped = false;
   }
 
-  void _respawn() async {
+  void respawn() async {
     // --- KHẮC PHỤC LỖI ÂM THANH Ở ĐÂY ---
     // Nếu đã dính đòn rồi thì không chạy logic bên dưới nữa
     // Điều này ngăn âm thanh bị rè do phát chồng lên nhau hàng chục lần

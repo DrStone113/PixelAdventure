@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/level.dart';
+import 'package:ct312h_project/components/jump_button.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
+import 'package:ct312h_project/services/score_service.dart';
+// Import các màn hình giao diện
+import 'package:ct312h_project/screens/select_level.dart';
 
 class PixelAdventure extends FlameGame
     with
@@ -13,31 +17,36 @@ class PixelAdventure extends FlameGame
         DragCallbacks,
         HasCollisionDetection,
         TapCallbacks {
+  // --- QUẢN LÝ ĐIỂM VÀ LEVEL ---
+  int score = 0;
+  List<String> levelNames = ['Level-01', 'Level-02'];
+  int currentLevelIndex = 0;
+
   @override
   Color backgroundColor() => const Color(0xFF211F30);
 
-  late final CameraComponent cam;
-  Player player = Player(character: 'Pink Man'); // Đổi nhân vật ở đây nếu muốn
+  // Camera phải là late vì khởi tạo sau
+  late CameraComponent cam;
+  Player player = Player(character: 'Pink Man');
   late JoystickComponent joystick;
 
-  bool showMobileControls = true; // Hiện nút bấm ảo
-
-  // --- BẬT ÂM THANH ---
+  bool showMobileControls = true;
   bool playSounds = true;
   double soundVolume = 1.0;
+
+  // Hàm phát nhạc chung
   void playSfx(String soundName) {
     if (playSounds) {
-      // Chỉ phát nếu biến playSounds = true
       FlameAudio.play(soundName, volume: soundVolume);
     }
   }
 
   @override
   Future<void> onLoad() async {
-    // Load toàn bộ ảnh vào cache
+    // 1. Load toàn bộ ảnh
     await images.loadAllImages();
 
-    // --- NẠP ÂM THANH (Khớp với thư mục assets của bạn) ---
+    // 2. Load âm thanh
     if (playSounds) {
       try {
         await FlameAudio.audioCache.loadAll([
@@ -47,13 +56,34 @@ class PixelAdventure extends FlameGame
           'disappear.wav',
           'bounce.wav',
         ]);
-        print("Đã nạp âm thanh thành công!");
       } catch (e) {
         print("Lỗi nạp âm thanh: $e");
       }
     }
 
-    final world = Level(player: player, levelName: 'Level-01');
+    // 3. KHỞI TẠO MÀN CHƠI ĐẦU TIÊN (Làm trực tiếp ở đây để có Camera ngay)
+    // Nếu gọi _loadLevel() ở đây sẽ bị delay -> Camera chưa có -> Lỗi addJoystick
+    _initFirstLevel();
+
+    // 4. Thêm nút điều khiển (Lúc này cam đã có rồi nên an toàn)
+    if (showMobileControls) {
+      addJoystick();
+      addJumpButton();
+    }
+
+    // 5. Hiện Menu và Pause Game
+    overlays.add('MainMenu');
+    pauseEngine();
+
+    return super.onLoad();
+  }
+
+  // --- HÀM KHỞI TẠO LEVEL 1 (Chạy ngay lập tức) ---
+  void _initFirstLevel() {
+    Level world = Level(
+      player: player,
+      levelName: levelNames[currentLevelIndex],
+    );
 
     cam = CameraComponent.withFixedResolution(
       world: world,
@@ -64,53 +94,43 @@ class PixelAdventure extends FlameGame
 
     add(cam);
     add(world);
-
-    if (showMobileControls) {
-      addJoystick();
-      addJumpButton();
-    }
-
-    return super.onLoad();
   }
 
-  @override
-  void update(double dt) {
-    // updateJoystick(); // Có thể bỏ comment nếu cần logic riêng
-    super.update(dt);
+  // --- HÀM CHUYỂN LEVEL (Dùng khi chọn màn hoặc qua màn) ---
+  // Có delay nhẹ để tránh giật lag
+  void _loadLevel() {
+    Future.delayed(const Duration(milliseconds: 100), () {
+      // Xóa level cũ
+      removeWhere((component) => component is Level);
+
+      // Tạo level mới
+      Level world = Level(
+        player: player,
+        levelName: levelNames[currentLevelIndex],
+      );
+
+      // Cập nhật Camera vào thế giới mới
+      cam.world = world;
+      add(world);
+    });
+  }
+
+  // --- HÀM CHO PHÉP MÀN HÌNH CHỌN LEVEL GỌI ---
+  void loadLevelSpecific(int index) {
+    if (index >= 0 && index < levelNames.length) {
+      currentLevelIndex = index;
+      _loadLevel(); // Gọi hàm chuyển level có delay
+    }
   }
 
   @override
   void onTapDown(TapDownEvent event) {
-    if (showMobileControls) {
-      final tapPosition = event.localPosition;
-
-      final buttonMargin = 32.0; // <--- Tên biến là buttonMargin
-      final buttonSize = 64.0;
-
-      // --- SỬA LẠI 2 DÒNG NÀY ---
-      final buttonX =
-          size.x -
-          buttonMargin -
-          buttonSize; // Đổi 'margin' thành 'buttonMargin'
-      final buttonY =
-          size.y -
-          buttonMargin -
-          buttonSize; // Đổi 'margin' thành 'buttonMargin'
-      // --------------------------
-
-      // Logic kiểm tra chạm (Optional vì đã có JumpButton class xử lý)
-      if (tapPosition.x >= buttonX &&
-          tapPosition.x <= buttonX + buttonSize &&
-          tapPosition.y >= buttonY &&
-          tapPosition.y <= buttonY + buttonSize) {
-        player.hasJumped = true;
-      }
-    }
     super.onTapDown(event);
   }
 
   void addJoystick() {
     joystick = JoystickComponent(
+      priority: 10,
       knob: SpriteComponent(sprite: Sprite(images.fromCache('HUD/Knob.png'))),
       background: SpriteComponent(
         sprite: Sprite(images.fromCache('HUD/Joystick.png')),
@@ -121,8 +141,7 @@ class PixelAdventure extends FlameGame
   }
 
   void addJumpButton() {
-    final jumpButton = JumpButton();
-    cam.viewport.add(jumpButton);
+    cam.viewport.add(JumpButton());
   }
 
   void updateJoystick() {
@@ -142,35 +161,33 @@ class PixelAdventure extends FlameGame
         break;
     }
   }
-}
-
-class JumpButton extends SpriteComponent
-    with HasGameReference<PixelAdventure>, TapCallbacks {
-  JumpButton();
-  final margin = 32.0;
-  final buttonSize = 64.0;
-
-  @override
-  FutureOr<void> onLoad() async {
-    sprite = Sprite(game.images.fromCache('HUD/JumpButton.png'));
-    size = Vector2.all(buttonSize);
-    priority = 10; // Đảm bảo nút luôn nổi lên trên cùng
-    return super.onLoad();
-  }
 
   @override
   void update(double dt) {
-    // Cập nhật vị trí nút luôn ở góc màn hình camera
-    position = Vector2(
-      game.cam.viewport.size.x - margin - buttonSize,
-      game.cam.viewport.size.y - margin - buttonSize,
-    );
+    if (showMobileControls) {
+      updateJoystick();
+    }
     super.update(dt);
   }
 
-  @override
-  void onTapDown(TapDownEvent event) {
-    game.player.hasJumped = true; // Kích hoạt nhảy
-    super.onTapDown(event);
+  // --- HÀM XỬ LÝ KHI QUA MÀN ---
+  void levelCompleted() {
+    print("Level Complete!");
+
+    // 1. Hiện màn hình kết quả
+    overlays.add('GameOver');
+
+    // 2. Lưu điểm
+    int currentScore = score;
+    ScoreService.saveScore(currentScore).then((_) {
+      print("Score saved successfully");
+    });
+
+    // 3. Reset nhân vật
+    player.position = player.startingPosition;
+    player.velocity = Vector2.zero();
+
+    // 4. Pause game
+    pauseEngine();
   }
 }
