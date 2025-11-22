@@ -12,8 +12,15 @@ import 'package:flame/components.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/services.dart';
 
-enum PlayerState { idle, running, falling, jumping, hit, appearing, disappearing }
-
+enum PlayerState {
+  idle,
+  running,
+  falling,
+  jumping,
+  hit,
+  appearing,
+  disappearing,
+}
 
 class Player extends SpriteAnimationGroupComponent
     with HasGameReference<PixelAdventure>, KeyboardHandler, CollisionCallbacks {
@@ -28,7 +35,6 @@ class Player extends SpriteAnimationGroupComponent
   late final SpriteAnimation hitAnimation;
   late final SpriteAnimation appearingAnimation;
   late final SpriteAnimation disappearingAnimation;
-  
 
   final double _gravity = 9.8;
   final double _jumpForce = 260;
@@ -43,21 +49,23 @@ class Player extends SpriteAnimationGroupComponent
   bool reachedCheckpoint = false;
   List<CollisionBlock> collisionBlocks = [];
   CustomHitbox hitbox = CustomHitbox(
-    offsetX: 10, 
-    offsetY: 4, 
-    width: 14, 
-    height: 28
-    );
+    offsetX: 10,
+    offsetY: 4,
+    width: 14,
+    height: 28,
+  );
 
   @override
   FutureOr<void> onLoad() {
     _loadAllAnimations();
-    //debugMode = true;
+    // debugMode = true; // Bật cái này nếu muốn xem khung va chạm
     startingPosition = Vector2(position.x, position.y);
-    add(RectangleHitbox(
-      position: Vector2(hitbox.offsetX, hitbox.offsetY),
-      size: Vector2(hitbox.width, hitbox.height),
-    ));
+    add(
+      RectangleHitbox(
+        position: Vector2(hitbox.offsetX, hitbox.offsetY),
+        size: Vector2(hitbox.width, hitbox.height),
+      ),
+    );
     return super.onLoad();
   }
 
@@ -76,9 +84,11 @@ class Player extends SpriteAnimationGroupComponent
   @override
   bool onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keysPressed) {
     horizontalMovement = 0;
-    final isLeftKeyPressed = keysPressed.contains(LogicalKeyboardKey.keyA) ||
+    final isLeftKeyPressed =
+        keysPressed.contains(LogicalKeyboardKey.keyA) ||
         keysPressed.contains(LogicalKeyboardKey.arrowLeft);
-    final isRightKeyPressed = keysPressed.contains(LogicalKeyboardKey.keyD) ||
+    final isRightKeyPressed =
+        keysPressed.contains(LogicalKeyboardKey.keyD) ||
         keysPressed.contains(LogicalKeyboardKey.arrowRight);
 
     horizontalMovement += isLeftKeyPressed ? -1 : 0;
@@ -93,6 +103,7 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
+    if (reachedCheckpoint) return;
     if (other is Fruit) other.collidingWithPlayer();
     if (other is Saw || other is Spike) _respawn();
     super.onCollision(intersectionPoints, other);
@@ -107,7 +118,7 @@ class Player extends SpriteAnimationGroupComponent
     appearingAnimation = _specialSpriteAnimation('Appearing', 7);
     disappearingAnimation = _specialSpriteAnimation('Desappearing', 7);
 
-    //List of all animations
+    // List of all animations
     animations = {
       PlayerState.idle: idleAnimation,
       PlayerState.running: runningAnimation,
@@ -118,7 +129,7 @@ class Player extends SpriteAnimationGroupComponent
       PlayerState.disappearing: disappearingAnimation,
     };
 
-    //Set current aniamation
+    // Set current animation
     current = PlayerState.idle;
   }
 
@@ -136,21 +147,20 @@ class Player extends SpriteAnimationGroupComponent
   void _updatePlayerState() {
     PlayerState playerState = PlayerState.idle;
 
-    if(velocity.x < 0 && scale.x > 0) {
+    if (velocity.x < 0 && scale.x > 0) {
       flipHorizontallyAroundCenter();
-    } else if(velocity.x > 0 && scale.x < 0) {
+    } else if (velocity.x > 0 && scale.x < 0) {
       flipHorizontallyAroundCenter();
     }
 
-    //check if moving, set running
-    if(velocity.x > 0 || velocity.x < 0)
-    playerState = PlayerState.running;
+    // Check if moving, set running
+    if (velocity.x > 0 || velocity.x < 0) playerState = PlayerState.running;
 
-    //check if falling set to falling
-    if(velocity.y > _gravity) playerState = PlayerState.falling;
+    // Check if falling set to falling
+    if (velocity.y > _gravity) playerState = PlayerState.falling;
 
-    //check if jumping set to jumping 
-    if(velocity.y < 0) playerState = PlayerState.jumping;
+    // Check if jumping set to jumping
+    if (velocity.y < 0) playerState = PlayerState.jumping;
 
     current = playerState;
   }
@@ -160,6 +170,7 @@ class Player extends SpriteAnimationGroupComponent
 
     // Handle joystick input
     double dirX = horizontalMovement;
+    // Ưu tiên Joystick nếu không dùng phím
     if (game.showMobileControls && dirX == 0) {
       switch (game.joystick.direction) {
         case JoystickDirection.left:
@@ -181,36 +192,36 @@ class Player extends SpriteAnimationGroupComponent
     velocity.x = dirX * moveSpeed;
     position.x += velocity.x * dt;
   }
-  
+
   void _checkHorizontalCollisions() {
-    for(final block in collisionBlocks) {
-    if(!block.isPlatform) {
-      if(checkCollision(this, block)) {
-        if(velocity.x > 0) {
-          velocity.x = 0;
-          position.x = block.x - hitbox.offsetX - hitbox.width;
-          break;
-        }
-        if(velocity.x < 0) {
-          velocity.x = 0;
-          position.x = block.x + block.width + hitbox.width + hitbox.offsetX;
-          break;
+    for (final block in collisionBlocks) {
+      if (!block.isPlatform) {
+        if (checkCollision(this, block)) {
+          if (velocity.x > 0) {
+            velocity.x = 0;
+            position.x = block.x - hitbox.offsetX - hitbox.width;
+            break;
+          }
+          if (velocity.x < 0) {
+            velocity.x = 0;
+            position.x = block.x + block.width + hitbox.width + hitbox.offsetX;
+            break;
+          }
         }
       }
     }
-    }
   }
-  
+
   void _applyGravity(double dt) {
     velocity.y += _gravity;
     velocity.y = velocity.y.clamp(-_jumpForce, _terminalVelocity);
     position.y += velocity.y * dt;
   }
-  
+
   void _checkVerticalCollisions() {
-    for(final block in collisionBlocks) {
-      if(block.isPlatform) {
-        if(checkCollision(this, block)) {
+    for (final block in collisionBlocks) {
+      if (block.isPlatform) {
+        if (checkCollision(this, block)) {
           if (velocity.y > 0) {
             velocity.y = 0;
             position.y = block.y - hitbox.height - hitbox.offsetY;
@@ -219,14 +230,14 @@ class Player extends SpriteAnimationGroupComponent
           }
         }
       } else {
-        if(checkCollision(this, block)) {
+        if (checkCollision(this, block)) {
           if (velocity.y > 0) {
             velocity.y = 0;
             position.y = block.y - hitbox.height - hitbox.offsetY;
             isOnGround = true;
             break;
           }
-          if(velocity.y < 0) {
+          if (velocity.y < 0) {
             velocity.y = 0;
             position.y = block.y + block.height - hitbox.offsetY;
             break;
@@ -235,9 +246,12 @@ class Player extends SpriteAnimationGroupComponent
       }
     }
   }
-  
+
   void _playerJump(double dt) {
+    // Gọi hàm playSound từ game class để quản lý tập trung (nếu bạn đã thêm hàm đó)
+    // Hoặc kiểm tra trực tiếp như cũ:
     if (game.playSounds) FlameAudio.play('jump.wav', volume: game.soundVolume);
+
     velocity.y = -_jumpForce;
     position.y += velocity.y * dt;
     isOnGround = false;
@@ -245,25 +259,39 @@ class Player extends SpriteAnimationGroupComponent
   }
 
   void _respawn() async {
-    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+    // --- KHẮC PHỤC LỖI ÂM THANH Ở ĐÂY ---
+    // Nếu đã dính đòn rồi thì không chạy logic bên dưới nữa
+    // Điều này ngăn âm thanh bị rè do phát chồng lên nhau hàng chục lần
+    if (gotHit) return;
+
     gotHit = true;
     current = PlayerState.hit;
 
+    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+
+    // Chờ animation 'Hit' chạy xong
     await animationTicker?.completed;
     animationTicker?.reset();
 
-    if (game.playSounds) FlameAudio.play('disappear.wav', volume: game.soundVolume);
+    if (game.playSounds)
+      FlameAudio.play('disappear.wav', volume: game.soundVolume);
+
+    // Dịch chuyển nhân vật về vị trí spawn nhưng ẩn đi (dùng Appearing anim)
     scale.x = 1;
     position = startingPosition - Vector2.all(32);
     current = PlayerState.appearing;
 
+    // Chờ animation 'Appearing' chạy xong
     await animationTicker?.completed;
     animationTicker?.reset();
 
+    // Reset mọi thứ để chơi tiếp
     velocity = Vector2.zero();
     position = startingPosition;
     _updatePlayerState();
-    Future.delayed(const Duration(milliseconds: 400), () => gotHit = false);
+
+    // Mở khóa để có thể bị dính đòn lần tiếp theo
+    gotHit = false;
   }
 
   SpriteAnimation _specialSpriteAnimation(String state, int amount) {
