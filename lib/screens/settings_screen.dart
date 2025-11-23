@@ -38,7 +38,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _dailyReminder = reminderStr == '1';
     });
 
-    // Sync với game
     widget.game.playSounds = _playSounds;
     widget.game.soundVolume = _soundVolume;
     widget.game.showMobileControls = _showControls;
@@ -51,228 +50,250 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final isLandscape = size.width > size.height;
-    final maxWidth = isLandscape ? size.width * 0.45 : size.width * 0.85;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Dialog(
-      backgroundColor: Colors.transparent,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: maxWidth,
-          maxHeight: size.height * 0.75,
-        ),
-        decoration: BoxDecoration(
-          color: const Color(0xFF2D5016), // Dark green
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFFE66D), width: 4), // Yellow border
-        ),
-        child: Column(
-          children: [
-            // Header
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: const BoxDecoration(
-                color: Color(0xFF3D6B1F),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
-                border: Border(
-                  bottom: BorderSide(color: Color(0xFFFFE66D), width: 2),
-                ),
-              ),
-              child: const Text(
-                'SETTINGS',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFFFE66D),
-                  letterSpacing: 2,
-                ),
-              ),
+      home: Scaffold(
+        backgroundColor: Colors.black26,
+        body: Center(
+          child: Container(
+            width: size.width * 0.9,
+            height: size.height * 0.65,
+            constraints: const BoxConstraints(
+              maxWidth: 900,
+              maxHeight: 500,
             ),
-
-            // Content
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                  // Title
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3D6B1F),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFFFE66D), width: 2),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2D5016),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFFFE66D), width: 4),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.5),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF3D6B1F),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(8),
+                      topRight: Radius.circular(8),
                     ),
-                    child: const Text(
-                      'SETTINGS',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFFFFE66D),
-                        letterSpacing: 2,
+                    border: Border(
+                      bottom: BorderSide(color: Color(0xFFFFE66D), width: 2),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.settings, color: Color(0xFFFFE66D), size: 22),
+                      SizedBox(width: 8),
+                      Text(
+                        'SETTINGS',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFE66D),
+                          letterSpacing: 2,
+                        ),
                       ),
-                    ),
+                      Icon(Icons.settings, color: Color(0xFFFFE66D), size: 22),
+                    ],
                   ),
-                  const SizedBox(height: 30),
+                ),
 
-                  // Sound Toggle
-                  _buildSettingCard(
-                    icon: Icons.volume_up,
-                    title: 'Sound Effects',
-                    subtitle: _playSounds ? 'Enabled' : 'Disabled',
-                    trailing: Switch(
-                      value: _playSounds,
-                      activeThumbColor: Colors.green,
-                      onChanged: (value) {
-                        setState(() => _playSounds = value);
-                        widget.game.playSounds = value;
-                        _saveSetting('playSounds', value ? '1' : '0');
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Volume Slider
-                  _buildSettingCard(
-                    icon: Icons.volume_down,
-                    title: 'Volume',
-                    subtitle: '${(_soundVolume * 100).toInt()}%',
-                    trailing: SizedBox(
-                      width: 150,
-                      child: Slider(
-                        value: _soundVolume,
-                        min: 0.0,
-                        max: 1.0,
-                        divisions: 10,
-                        activeColor: Colors.orange,
-                        onChanged: (value) {
-                          setState(() => _soundVolume = value);
-                          widget.game.soundVolume = value;
-                          _saveSetting('soundVolume', value.toString());
-                        },
+              // Content - 3 column layout
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left column - Sound & Volume
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _buildSettingCard(
+                                icon: Icons.volume_up,
+                                iconColor: const Color(0xFF4CAF50),
+                                title: 'Sound',
+                                value: _playSounds ? 'ON' : 'OFF',
+                                control: Switch(
+                                  value: _playSounds,
+                                  activeTrackColor: const Color(0xFF81C784),
+                                  activeThumbColor: const Color(0xFF4CAF50),
+                                  onChanged: (value) {
+                                    setState(() => _playSounds = value);
+                                    widget.game.playSounds = value;
+                                    _saveSetting('playSounds', value ? '1' : '0');
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Expanded(
+                              child: _buildSettingCard(
+                                icon: Icons.volume_down,
+                                iconColor: const Color(0xFFFF9800),
+                                title: 'Volume',
+                                value: '${(_soundVolume * 100).toInt()}%',
+                                control: Slider(
+                                  value: _soundVolume,
+                                  min: 0.0,
+                                  max: 1.0,
+                                  divisions: 10,
+                                  activeColor: const Color(0xFFFF9800),
+                                  onChanged: (value) {
+                                    setState(() => _soundVolume = value);
+                                    widget.game.soundVolume = value;
+                                    _saveSetting('soundVolume', value.toString());
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+
+                      const SizedBox(width: 6),
+
+                      // Middle column - Controls & Reminder
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _buildSettingCard(
+                                icon: Icons.gamepad,
+                                iconColor: const Color(0xFF2196F3),
+                                title: 'Controls',
+                                value: _showControls ? 'ON' : 'OFF',
+                                control: Switch(
+                                  value: _showControls,
+                                  activeTrackColor: const Color(0xFF64B5F6),
+                                  activeThumbColor: const Color(0xFF2196F3),
+                                  onChanged: (value) {
+                                    setState(() => _showControls = value);
+                                    widget.game.showMobileControls = value;
+                                    _saveSetting('showMobileControls', value ? '1' : '0');
+                                  },
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Expanded(
+                              child: _buildSettingCard(
+                                icon: Icons.notifications,
+                                iconColor: const Color(0xFF9C27B0),
+                                title: 'Reminder',
+                                value: _dailyReminder ? 'ON' : 'OFF',
+                                control: Switch(
+                                  value: _dailyReminder,
+                                  activeTrackColor: const Color(0xFFBA68C8),
+                                  activeThumbColor: const Color(0xFF9C27B0),
+                                  onChanged: (value) async {
+                                    setState(() => _dailyReminder = value);
+                                    _saveSetting('dailyReminder', value ? '1' : '0');
+                                    if (value) {
+                                      await NotificationService.scheduleDailyReminder();
+                                    } else {
+                                      await NotificationService.cancelNotification(400);
+                                    }
+                                  },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(width: 6),
+
+                      // Right column - Action buttons
+                      SizedBox(
+                        width: 70,
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: _buildActionButton(
+                                icon: Icons.notifications_active,
+                                label: 'Test',
+                                color: const Color(0xFFFFC107),
+                                onPressed: () async {
+                                  await NotificationService.showInstantNotification(
+                                    id: 999,
+                                    title: '🎮 Test Notification',
+                                    body: 'Notifications are working!',
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Expanded(
+                              child: _buildActionButton(
+                                icon: Icons.delete_forever,
+                                label: 'Clear',
+                                color: const Color(0xFFF44336),
+                                onPressed: () => _showClearDataDialog(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+                // Footer with Back Button
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF3D6B1F),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
+                    border: Border(
+                      top: BorderSide(color: Color(0xFFFFE66D), width: 2),
                     ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // Mobile Controls Toggle
-                  _buildSettingCard(
-                    icon: Icons.gamepad,
-                    title: 'Mobile Controls',
-                    subtitle: _showControls ? 'Visible' : 'Hidden',
-                    trailing: Switch(
-                      value: _showControls,
-                      activeThumbColor: Colors.blue,
-                      onChanged: (value) {
-                        setState(() => _showControls = value);
-                        widget.game.showMobileControls = value;
-                        _saveSetting('showMobileControls', value ? '1' : '0');
-                        // Note: Restart level to apply changes
+                  child: Center(
+                    child: PixelButton(
+                      imagePath: 'assets/images/Menu/Buttons/Back.png',
+                      size: 40,
+                      onPressed: () {
+                        widget.game.overlays.remove('Settings');
+                        widget.game.overlays.add('MainMenu');
                       },
                     ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  // Daily Reminder Toggle
-                  _buildSettingCard(
-                    icon: Icons.notifications,
-                    title: 'Daily Reminder',
-                    subtitle: _dailyReminder ? 'Enabled at 8:00 PM' : 'Disabled',
-                    trailing: Switch(
-                      value: _dailyReminder,
-                      activeThumbColor: Colors.purple,
-                      onChanged: (value) async {
-                        setState(() => _dailyReminder = value);
-                        _saveSetting('dailyReminder', value ? '1' : '0');
-
-                        if (value) {
-                          await NotificationService.scheduleDailyReminder();
-                          print('Daily reminder enabled at 8:00 PM');
-                        } else {
-                          await NotificationService.cancelNotification(400);
-                          print('Daily reminder disabled');
-                        }
-                      },
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Test Notification Button
-                  _buildActionButton(
-                    icon: Icons.notifications_active,
-                    label: 'Test Notification',
-                    color: Colors.amber,
-                    onPressed: () async {
-                      await NotificationService.showInstantNotification(
-                        id: 999,
-                        title: '🎮 Test Notification',
-                        body: 'Notifications are working!',
-                      );
-                    },
-                  ),
-
-                    const SizedBox(height: 10),
-
-                    // Clear Data Button
-                    _buildActionButton(
-                      icon: Icons.delete_forever,
-                      label: 'Clear All Data',
-                      color: Colors.red,
-                      onPressed: () => _showClearDataDialog(),
-                    ),
-                  ],
                 ),
-              ),
+              ],
             ),
-
-            // Footer with Back Button
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: const BoxDecoration(
-                color: Color(0xFF3D6B1F),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(12),
-                  bottomRight: Radius.circular(12),
-                ),
-              ),
-              child: Center(
-                child: PixelButton(
-                  imagePath: 'assets/images/Menu/Buttons/Back.png',
-                  size: 48,
-                  onPressed: () {
-                    widget.game.overlays.remove('Settings');
-                    widget.game.overlays.add('MainMenu');
-                  },
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
       ),
     );
   }
 
   Widget _buildSettingCard({
     required IconData icon,
+    required Color iconColor,
     required String title,
-    required String subtitle,
-    required Widget trailing,
+    required String value,
+    required Widget control,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: const Color(0xFF3D6B1F),
         borderRadius: BorderRadius.circular(8),
@@ -280,30 +301,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       child: Row(
         children: [
+          Icon(icon, color: iconColor, size: 24),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 16,
+                    fontSize: 13,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  subtitle,
+                  value,
                   style: const TextStyle(
                     color: Color(0xFFD4E89E),
-                    fontSize: 14,
+                    fontSize: 10,
                   ),
                 ),
               ],
             ),
           ),
-          trailing,
+          Transform.scale(
+            scale: 0.85,
+            child: control,
+          ),
         ],
       ),
     );
@@ -315,19 +341,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required Color color,
     required VoidCallback onPressed,
   }) {
-    return SizedBox(
-      height: 50,
-      child: ElevatedButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
         ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+          ),
+        ],
       ),
     );
   }
@@ -335,35 +369,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showClearDataDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF211F30),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: const Color(0xFF2D5016),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: Color(0xFFFFE66D), width: 3),
+        ),
         title: const Text(
           'Clear All Data?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: Color(0xFFFFE66D), fontWeight: FontWeight.bold),
         ),
         content: const Text(
           'This will delete all your progress, scores, and achievements. This action cannot be undone!',
-          style: TextStyle(color: Colors.white70),
+          style: TextStyle(color: Colors.white),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('CANCEL'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('CANCEL', style: TextStyle(color: Color(0xFFB8D978))),
           ),
           TextButton(
             onPressed: () async {
-              // Clear database
               final db = await DatabaseService.database;
               await db.delete('local_scores');
               await db.delete('game_settings');
               await db.delete('achievements');
               
-              print('All data cleared successfully');
-              Navigator.pop(context);
+              if (dialogContext.mounted) {
+                Navigator.pop(dialogContext);
+              }
             },
             child: const Text(
               'DELETE',
-              style: TextStyle(color: Colors.red),
+              style: TextStyle(color: Color(0xFFF44336), fontWeight: FontWeight.bold),
             ),
           ),
         ],
