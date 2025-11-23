@@ -1,6 +1,7 @@
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class MainMenu extends StatelessWidget {
   final PixelAdventure game;
@@ -24,86 +25,81 @@ class MainMenu extends StatelessWidget {
         ),
         child: SafeArea(
           child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Title
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    child: const Text(
-                      'PIXEL ADVENTURE',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        letterSpacing: 2,
-                        shadows: [
-                          Shadow(
-                            offset: Offset(3, 3),
-                            color: Colors.black,
-                          ),
-                        ],
-                      ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Title
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: const Text(
+                    'PIXEL ADVENTURE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: 2,
+                      shadows: [
+                        Shadow(
+                          offset: Offset(3, 3),
+                          color: Colors.black,
+                        ),
+                      ],
                     ),
                   ),
-                  
-                  const SizedBox(height: 40),
+                ),
+                
+                const SizedBox(height: 20),
 
-                  // Play Button
-                  PixelButton(
-                    imagePath: 'assets/images/Menu/Buttons/Play.png',
-                    size: 80,
-                    onPressed: () {
-                      game.overlays.remove('MainMenu');
-                      game.overlays.add('CharacterSelection');
-                    },
-                  ),
-                  
-                  const SizedBox(height: 20),
+                // Play Button - 2x larger than other buttons
+                PixelButton(
+                  imagePath: 'assets/images/Menu/Buttons/Play.png',
+                  size: 128, // 64 * 2 = 128
+                  onPressed: () {
+                    game.overlays.remove('MainMenu');
+                    game.overlays.add('CharacterSelection');
+                  },
+                ),
+                
+                const SizedBox(height: 20),
 
-                  // Second row of buttons
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Achievements button
-                      PixelButton(
-                        imagePath: 'assets/images/Menu/Buttons/Achievements.png',
-                        size: 64,
-                        onPressed: () {
-                          // Không remove MainMenu để giữ background
-                          game.overlays.add('Achievements');
-                        },
-                      ),
-                      
-                      const SizedBox(width: 20),
-                      
-                      // Profile button (using Leaderboard icon)
-                      PixelButton(
-                        imagePath: 'assets/images/Menu/Buttons/Leaderboard.png',
-                        size: 64,
-                        onPressed: () {
-                          // Không remove MainMenu để giữ background
-                          game.overlays.add('Profile');
-                        },
-                      ),
-                    ],
-                  ),
-                  
-                  const SizedBox(height: 20),
+                // Second row of buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Achievements button - Using go_router
+                    PixelButton(
+                      imagePath: 'assets/images/Menu/Buttons/Achievements.png',
+                      size: 64,
+                      onPressed: () {
+                        context.push('/achievements');
+                      },
+                    ),
+                    
+                    const SizedBox(width: 20),
+                    
+                    // Profile button - Using go_router
+                    PixelButton(
+                      imagePath: 'assets/images/Menu/Buttons/Leaderboard.png',
+                      size: 64,
+                      onPressed: () {
+                        context.push('/profile');
+                      },
+                    ),
+                  ],
+                ),
+                
+                const SizedBox(height: 15),
 
-                  // Third row - Settings button only
-                  PixelButton(
-                    imagePath: 'assets/images/Menu/Buttons/Settings.png',
-                    size: 64,
-                    onPressed: () {
-                      // Không remove MainMenu để giữ background
-                      game.overlays.add('Settings');
-                    },
-                  ),
-                ],
-              ),
+                // Third row - Settings button only - Using go_router
+                PixelButton(
+                  imagePath: 'assets/images/Menu/Buttons/Settings.png',
+                  size: 64,
+                  onPressed: () {
+                    context.push('/settings');
+                  },
+                ),
+              ],
             ),
           ),
         ),

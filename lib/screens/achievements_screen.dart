@@ -2,6 +2,7 @@ import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/services/database_service.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class AchievementsScreen extends StatefulWidget {
@@ -89,8 +90,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             imagePath: 'assets/images/Menu/Buttons/Back.png',
                             size: 32,
                             onPressed: () {
-                              widget.game.overlays.remove('Achievements');
-                              // MainMenu vẫn ở phía sau, không cần add lại
+                              context.pop();
                             },
                           ),
                           const Expanded(

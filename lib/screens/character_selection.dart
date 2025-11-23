@@ -165,8 +165,8 @@ class _CharacterSelectionState extends State<CharacterSelection>
         width: 140,
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFFFFE66D).withOpacity(0.3)
-              : const Color(0xFF3D6B1F).withOpacity(0.5),
+              ? const Color(0xFFFFE66D).withValues(alpha: 0.3)
+              : const Color(0xFF3D6B1F).withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected ? const Color(0xFFFFE66D) : const Color(0xFF5A8A2F),
@@ -175,7 +175,7 @@ class _CharacterSelectionState extends State<CharacterSelection>
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFFFFE66D).withOpacity(0.6),
+                    color: const Color(0xFFFFE66D).withValues(alpha: 0.6),
                     blurRadius: 15,
                     spreadRadius: 1,
                   )
@@ -193,8 +193,8 @@ class _CharacterSelectionState extends State<CharacterSelection>
               height: 90,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFFFFE66D).withOpacity(0.2)
-                    : Colors.black.withOpacity(0.3),
+                    ? const Color(0xFFFFE66D).withValues(alpha: 0.2)
+                    : Colors.black.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
@@ -301,6 +301,7 @@ class _AnimatedCharacterSpriteState extends State<_AnimatedCharacterSprite> {
         });
       }
     } catch (e) {
+      // ignore: avoid_print
       print('Error loading animation for ${widget.character}: $e');
       if (mounted) {
         setState(() {

@@ -14,7 +14,7 @@ class LevelCompletedScreen extends StatelessWidget {
     final containerWidth = isLandscape ? size.width * 0.4 : size.width * 0.8;
     
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.7),
+      backgroundColor: Colors.black.withValues(alpha: 0.7),
       body: Center(
         child: Container(
           width: containerWidth,

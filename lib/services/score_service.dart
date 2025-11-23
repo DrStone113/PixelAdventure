@@ -16,8 +16,10 @@ class ScoreService {
           .create(
             body: {'user_id': userId, 'user_name': userName, 'score': score},
           );
+      // ignore: avoid_print
       print("Đã lưu điểm thành công cho $userName");
     } catch (e) {
+      // ignore: avoid_print
       print("Lỗi lưu điểm: $e");
     }
   }
@@ -37,6 +39,7 @@ class ScoreService {
 
       return result.items;
     } catch (e) {
+      // ignore: avoid_print
       print("Lỗi lấy lịch sử: $e");
       return [];
     }
@@ -51,6 +54,7 @@ class ScoreService {
 
       return result.items;
     } catch (e) {
+      // ignore: avoid_print
       print("Lỗi lấy bảng xếp hạng: $e");
       return [];
     }

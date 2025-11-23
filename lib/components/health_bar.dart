@@ -67,11 +67,13 @@ class HealthBar extends PositionComponent with HasGameReference<PixelAdventure> 
       try {
         heartImage = game.images.fromCache('HUD/Heart.png');
       } catch (e) {
+        // ignore: avoid_print
         print('Heart.png not in cache, trying to load...');
         try {
           await game.images.load('HUD/Heart.png');
           heartImage = game.images.fromCache('HUD/Heart.png');
         } catch (e2) {
+          // ignore: avoid_print
           print('Failed to load Heart.png, using Strawberry: $e2');
           heartImage = game.images.fromCache('Items/Fruits/Strawberry.png');
         }
@@ -92,6 +94,7 @@ class HealthBar extends PositionComponent with HasGameReference<PixelAdventure> 
         add(heart);
       }
     } catch (e) {
+      // ignore: avoid_print
       print('Error loading health bar images: $e');
     }
   }
@@ -127,6 +130,7 @@ class HealthBar extends PositionComponent with HasGameReference<PixelAdventure> 
         srcSize: Vector2(32, 32),
       );
     } catch (e) {
+      // ignore: avoid_print
       print('Error reloading character sprite: $e');
     }
   }

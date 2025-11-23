@@ -14,14 +14,18 @@ class DatabaseService {
   static Future<Database> _initDatabase() async {
     String path = join(await getDatabasesPath(), 'pixel_adventure.db');
     
+    // DEVELOPMENT ONLY: Uncomment để xóa database cũ và tạo mới
+    // await deleteDatabase(path);
+    
     return await openDatabase(
       path,
-      version: 1,
+      version: 2, // Tăng version để trigger migration
       onCreate: (db, version) async {
-        // Tạo bảng scores local
+        // Tạo bảng scores local với user_id
         await db.execute('''
           CREATE TABLE local_scores (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
             user_name TEXT NOT NULL,
             score INTEGER NOT NULL,
             level_name TEXT NOT NULL,
@@ -66,17 +70,33 @@ class DatabaseService {
           'unlocked': 0
         });
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          // Migration: Kiểm tra và thêm cột user_id nếu chưa có
+          try {
+            await db.execute('ALTER TABLE local_scores ADD COLUMN user_id TEXT');
+            // Set user_id mặc định cho records cũ
+            await db.execute("UPDATE local_scores SET user_id = 'legacy-user' WHERE user_id IS NULL");
+          } catch (e) {
+            // Cột đã tồn tại, bỏ qua
+            // ignore: avoid_print
+            print('Column user_id already exists: $e');
+          }
+        }
+      },
     );
   }
 
   // Lưu điểm local
   static Future<int> saveLocalScore({
+    required String userId,
     required String userName,
     required int score,
     required String levelName,
   }) async {
     final db = await database;
     return await db.insert('local_scores', {
+      'user_id': userId,
       'user_name': userName,
       'score': score,
       'level_name': levelName,
@@ -94,13 +114,13 @@ class DatabaseService {
     );
   }
 
-  // Lấy lịch sử của user
-  static Future<List<Map<String, dynamic>>> getUserHistory(String userName) async {
+  // Lấy lịch sử của user theo user_id
+  static Future<List<Map<String, dynamic>>> getUserHistory(String userId) async {
     final db = await database;
     return await db.query(
       'local_scores',
-      where: 'user_name = ?',
-      whereArgs: [userName],
+      where: 'user_id = ?',
+      whereArgs: [userId],
       orderBy: 'created_at DESC',
     );
   }

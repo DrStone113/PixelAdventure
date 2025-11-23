@@ -3,6 +3,7 @@ import 'package:ct312h_project/services/database_service.dart';
 import 'package:ct312h_project/services/user_manager.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,11 +31,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadProfileData() async {
-    // Load user name
+    // Load user id and name
+    final userId = await UserManager.getUserId();
     final name = await UserManager.getUserName();
 
-    // Load recent scores
-    final scores = await DatabaseService.getUserHistory(name);
+    // Load recent scores by user_id
+    final scores = await DatabaseService.getUserHistory(userId);
 
     // Load achievements
     final achievements = await DatabaseService.getAchievements();
@@ -96,8 +98,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   imagePath: 'assets/images/Menu/Buttons/Back.png',
                   size: 40,
                   onPressed: () {
-                    widget.game.overlays.remove('Profile');
-                    // MainMenu vẫn ở phía sau, không cần add lại
+                    context.pop();
                   },
                 ),
               ),
@@ -169,8 +170,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       final isUnlocked = achievement['unlocked'] == 1;
                       return Card(
                         color: isUnlocked
-                            ? Colors.amber.withOpacity(0.2)
-                            : Colors.white.withOpacity(0.05),
+                            ? Colors.amber.withValues(alpha: 0.2)
+                            : Colors.white.withValues(alpha: 0.05),
                         margin: const EdgeInsets.only(bottom: 8),
                         child: ListTile(
                           leading: Icon(
@@ -240,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         final index = entry.key;
                         final score = entry.value;
                         return Card(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                           margin: const EdgeInsets.only(bottom: 8),
                           child: ListTile(
                             leading: CircleAvatar(
@@ -298,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required Color color,
   }) {
     return Card(
-      color: color.withOpacity(0.2),
+      color: color.withValues(alpha: 0.2),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -361,7 +362,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Enter new name',
-            hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
             enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.white),
             ),
@@ -380,6 +381,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () async {
               final newName = controller.text.trim();
               if (newName.isNotEmpty && newName != _userName) {
+                // Save context before async operations
+                final navigator = Navigator.of(context);
+                final messenger = ScaffoldMessenger.of(context);
+                
                 // Save to SharedPreferences
                 final prefs = await SharedPreferences.getInstance();
                 await prefs.setString('my_user_name', newName);
@@ -389,10 +394,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _userName = newName;
                 });
                 
-                Navigator.pop(context);
+                // Check if widget is still mounted before using context
+                if (!mounted) return;
+                
+                navigator.pop();
                 
                 // Show success message
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   SnackBar(
                     content: Text('Name updated to: $newName'),
                     backgroundColor: const Color(0xFF5A8A2F),

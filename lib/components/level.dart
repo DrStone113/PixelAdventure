@@ -37,6 +37,8 @@ class Level extends World
       // Cập nhật fruit counter sau khi đã đếm xong tất cả fruits
       game.updateFruitCounter();
     } catch (e) {
+      // Lỗi load level - có thể log vào file hoặc hiển thị error screen
+      // ignore: avoid_print
       print("Lỗi load level: $e");
     }
 
@@ -53,8 +55,6 @@ class Level extends World
 
       // Tự động tính toán số lượng gạch nền cần thiết để lấp đầy màn hình
       const tileSize = 64;
-      final numTilesY = (game.size.y / tileSize).floor();
-      final numTilesX = (game.size.x / tileSize).floor();
 
       for (double y = 0; y < (game.size.y / tileSize) + 1; y++) {
         // +1 để lấp kẽ hở

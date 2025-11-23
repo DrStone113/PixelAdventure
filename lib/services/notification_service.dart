@@ -54,6 +54,7 @@ class NotificationService {
 
   // Xử lý khi tap vào notification
   static void _onNotificationTapped(NotificationResponse response) {
+    // ignore: avoid_print
     print('Notification tapped: ${response.payload}');
     // Có thể navigate đến màn hình cụ thể dựa vào payload
   }

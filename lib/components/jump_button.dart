@@ -17,6 +17,7 @@ class JumpButton extends SpriteComponent
     try {
       sprite = Sprite(game.images.fromCache('HUD/JumpButton.png'));
     } catch (e) {
+      // ignore: avoid_print
       print("Lỗi load ảnh: $e");
     }
 
@@ -40,7 +41,9 @@ class JumpButton extends SpriteComponent
 
   @override
   void onTapDown(TapDownEvent event) {
-    print("DEBUG: Đã bấm vào nút Jump!"); // In ra để biết có bấm trúng không
+    // Debug: kiểm tra tap event
+    // ignore: avoid_print
+    print("DEBUG: Đã bấm vào nút Jump!");
     // Cho phép nhảy nếu còn lượt nhảy (bao gồm cả double jump)
     if (game.player.jumpCount < game.player.maxJumps) {
       game.player.hasJumped = true;

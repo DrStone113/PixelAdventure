@@ -3,6 +3,7 @@ import 'package:ct312h_project/services/database_service.dart';
 import 'package:ct312h_project/services/notification_service.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class SettingsScreen extends StatefulWidget {
   final PixelAdventure game;
@@ -69,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               border: Border.all(color: const Color(0xFFFFE66D), width: 4),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.black.withValues(alpha: 0.5),
                   blurRadius: 20,
                   spreadRadius: 5,
                 ),
@@ -271,7 +272,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       imagePath: 'assets/images/Menu/Buttons/Back.png',
                       size: 40,
                       onPressed: () {
-                        widget.game.overlays.remove('Settings');
+                        context.pop();
                         // Nếu đang trong pause menu thì không add MainMenu
                         if (!widget.game.overlays.isActive('PauseMenu')) {
                           widget.game.overlays.add('MainMenu');

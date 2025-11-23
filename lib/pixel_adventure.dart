@@ -58,6 +58,7 @@ class PixelAdventure extends FlameGame
       try {
         FlameAudio.play(soundName, volume: soundVolume);
       } catch (e) {
+        // ignore: avoid_print
         print("Lỗi phát âm thanh $soundName: $e");
       }
     }
@@ -73,7 +74,7 @@ class PixelAdventure extends FlameGame
       final levelName = 'Level-${levelIndex.toString().padLeft(2, '0')}';
       try {
         // Thử load TiledComponent để kiểm tra file có tồn tại không
-        final testLevel = await TiledComponent.load('$levelName.tmx', Vector2.all(16));
+        await TiledComponent.load('$levelName.tmx', Vector2.all(16));
         levelNames.add(levelName);
         levelIndex++;
       } catch (e) {
@@ -87,6 +88,7 @@ class PixelAdventure extends FlameGame
       levelNames = List.generate(3, (index) => 'Level-${(index + 1).toString().padLeft(2, '0')}');
     }
     
+    // ignore: avoid_print
     print("Đã phát hiện ${levelNames.length} level");
   }
 
@@ -115,8 +117,10 @@ class PixelAdventure extends FlameGame
           'disappear.wav',
           'bounce.wav',
         ]);
+        // ignore: avoid_print
         print("Âm thanh đã load thành công");
       } catch (e) {
+        // ignore: avoid_print
         print("Lỗi nạp âm thanh: $e");
         // Disable sounds if loading fails
         playSounds = false;
@@ -333,6 +337,7 @@ class PixelAdventure extends FlameGame
 
   // --- HÀM XỬ LÝ KHI QUA MÀN ---
   void levelCompleted() async {
+    // ignore: avoid_print
     print("Level Complete!");
 
     // 1. Hiện màn hình kết quả
@@ -343,12 +348,15 @@ class PixelAdventure extends FlameGame
     
     // Lưu vào remote database
     ScoreService.saveScore(currentScore).then((_) {
+      // ignore: avoid_print
       print("Score saved successfully");
     });
     
     // Lưu vào local database
+    final userId = await UserManager.getUserId();
     final userName = await UserManager.getUserName();
     await DatabaseService.saveLocalScore(
+      userId: userId,
       userName: userName,
       score: currentScore,
       levelName: levelNames[currentLevelIndex],

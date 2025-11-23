@@ -5,7 +5,7 @@ import 'package:flame/components.dart';
 
 class BackgroundTile extends SpriteComponent with HasGameReference<PixelAdventure> {
   final String color;
-  BackgroundTile({this.color = 'Gray', position}) : super(position: position);
+  BackgroundTile({this.color = 'Gray', super.position});
 
   final double scrollSpeed = 0.4;
 

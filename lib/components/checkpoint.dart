@@ -8,7 +8,7 @@ import 'package:flame_audio/flame_audio.dart';
 
 class Checkpoint extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
-  Checkpoint({position, size}) : super(position: position, size: size);
+  Checkpoint({super.position, super.size});
 
   bool reachedCheckpoint = false;
 

@@ -27,7 +27,7 @@ enum PlayerState {
 class Player extends SpriteAnimationGroupComponent
     with HasGameReference<PixelAdventure>, KeyboardHandler, CollisionCallbacks {
   String character;
-  Player({position, this.character = 'Ninja Frog'}) : super(position: position);
+  Player({super.position, this.character = 'Ninja Frog'});
 
   final double stepTime = 0.05;
   late SpriteAnimation idleAnimation;
@@ -91,6 +91,14 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void update(double dt) {
+    // Cap dt để tránh physics bị lỗi khi FPS drop
+    // Sử dụng fixed timestep để đảm bảo physics consistent
+    const fixedDt = 1 / 60; // 60 FPS
+    if (dt > fixedDt * 3) {
+      // Nếu lag quá (< 20 FPS), dùng fixed timestep
+      dt = fixedDt;
+    }
+    
     // Cập nhật invincibility timer
     if (isInvincible) {
       invincibilityTimer -= dt;

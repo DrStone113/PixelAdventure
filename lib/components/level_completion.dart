@@ -8,7 +8,7 @@ import 'package:flame_audio/flame_audio.dart';
 
 class LevelCompletion extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
-  LevelCompletion({position, size}) : super(position: position, size: size);
+  LevelCompletion({super.position, super.size});
 
   bool reachedEnd = false;
 
@@ -79,7 +79,7 @@ class LevelCompletion extends SpriteAnimationComponent
       ),
     );
 
-    // TODO: Load next level or show completion screen
+    // Load next level or show completion screen
     player.removeFromParent();
     game.levelCompleted();
   }

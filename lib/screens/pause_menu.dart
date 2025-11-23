@@ -1,6 +1,7 @@
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class PauseMenu extends StatelessWidget {
   final PixelAdventure game;
@@ -14,7 +15,7 @@ class PauseMenu extends StatelessWidget {
     final containerWidth = isLandscape ? size.width * 0.4 : size.width * 0.8;
 
     return Scaffold(
-      backgroundColor: Colors.black.withOpacity(0.7),
+      backgroundColor: Colors.black.withValues(alpha: 0.7),
       body: Center(
         child: Container(
           width: containerWidth,
@@ -76,13 +77,12 @@ class PauseMenu extends StatelessWidget {
 
                   const SizedBox(width: 20),
 
-                  // Settings Button
+                  // Settings Button - Using go_router
                   PixelButton(
                     imagePath: 'assets/images/Menu/Buttons/Settings.png',
                     size: 64,
                     onPressed: () {
-                      // Keep pause menu and show settings on top
-                      game.overlays.add('Settings');
+                      context.push('/settings');
                     },
                   ),
 

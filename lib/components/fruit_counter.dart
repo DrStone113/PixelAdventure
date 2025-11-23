@@ -27,6 +27,7 @@ class FruitCounter extends PositionComponent with HasGameReference<PixelAdventur
       );
       add(fruitIcon);
     } catch (e) {
+      // ignore: avoid_print
       print('Error loading fruit icon: $e');
     }
     

@@ -9,8 +9,7 @@ import 'package:flame_audio/flame_audio.dart';
 class Fruit extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure> {
   final String fruit;
-  Fruit({this.fruit = 'Apple', position, size})
-    : super(position: position, size: size);
+  Fruit({this.fruit = 'Apple', super.position, super.size});
 
   final double stepTime = 0.05;
   final hitbox = CustomHitbox(offsetX: 10, offsetY: 10, width: 12, height: 12);
@@ -47,7 +46,6 @@ class Fruit extends SpriteAnimationComponent
       game.score += 10;
       game.collectedFruits++;
       game.updateFruitCounter();
-      print("Điểm hiện tại: ${game.score}");
 
       if (game.playSounds) {
         FlameAudio.play('collect_fruit.wav', volume: game.soundVolume);

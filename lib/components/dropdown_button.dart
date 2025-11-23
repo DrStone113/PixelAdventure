@@ -16,6 +16,7 @@ class DropButton extends SpriteComponent
     try {
       sprite = Sprite(game.images.fromCache('HUD/DropDownButton.png'));
     } catch (e) {
+      // ignore: avoid_print
       print("Lỗi load ảnh dropdown button: $e");
     }
 
