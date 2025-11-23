@@ -91,13 +91,9 @@ class Player extends SpriteAnimationGroupComponent
 
   @override
   void update(double dt) {
-    // Cap dt để tránh physics bị lỗi khi FPS drop
-    // Sử dụng fixed timestep để đảm bảo physics consistent
-    const fixedDt = 1 / 60; // 60 FPS
-    if (dt > fixedDt * 3) {
-      // Nếu lag quá (< 20 FPS), dùng fixed timestep
-      dt = fixedDt;
-    }
+    // Clamp dt để tránh physics explosion khi FPS drop quá thấp
+    // Max 3 frames worth of time (20 FPS minimum)
+    dt = dt.clamp(0.0, 0.05);
     
     // Cập nhật invincibility timer
     if (isInvincible) {
@@ -200,7 +196,7 @@ class Player extends SpriteAnimationGroupComponent
     gotHit = true;
     current = PlayerState.hit;
     
-    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+    game.playSfx('hit.wav');
     
     // Chờ animation hit
     await animationTicker?.completed;
@@ -228,7 +224,7 @@ class Player extends SpriteAnimationGroupComponent
     gotHit = true;
     current = PlayerState.hit;
     
-    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+    game.playSfx('hit.wav');
     
     // Chờ animation hit
     await animationTicker?.completed;
@@ -264,7 +260,7 @@ class Player extends SpriteAnimationGroupComponent
     gotHit = true;
     current = PlayerState.hit;
     
-    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+    game.playSfx('hit.wav');
     
     // Chờ animation hit (hit stun)
     await Future.delayed(Duration(milliseconds: (hitStunDuration * 1000).toInt()));
@@ -394,7 +390,8 @@ class Player extends SpriteAnimationGroupComponent
   }
 
   void _applyGravity(double dt) {
-    velocity.y += _gravity;
+    // Gravity phải nhân với dt để consistent với FPS
+    velocity.y += _gravity * dt * 60; // Normalize to 60 FPS
     velocity.y = velocity.y.clamp(-_jumpForce, _terminalVelocity);
     position.y += velocity.y * dt;
   }
@@ -435,10 +432,11 @@ class Player extends SpriteAnimationGroupComponent
 
   void _playerJump(double dt) {
     // Phát âm thanh nhảy
-    if (game.playSounds) FlameAudio.play('jump.wav', volume: game.soundVolume);
+    game.playSfx('jump.wav');
 
+    // Set velocity trực tiếp, không nhân với dt
+    // Gravity sẽ xử lý movement trong _applyGravity
     velocity.y = -_jumpForce;
-    position.y += velocity.y * dt;
     isOnGround = false;
     hasJumped = false;
     jumpCount++; // Tăng số lần nhảy
@@ -484,7 +482,7 @@ class Player extends SpriteAnimationGroupComponent
     gotHit = true;
     current = PlayerState.hit;
 
-    if (game.playSounds) FlameAudio.play('hit.wav', volume: game.soundVolume);
+    game.playSfx('hit.wav');
 
     // Chờ animation 'Hit' chạy xong
     await animationTicker?.completed;

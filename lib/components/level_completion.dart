@@ -4,7 +4,6 @@ import 'package:ct312h_project/components/player.dart' as player_component;
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
-import 'package:flame_audio/flame_audio.dart';
 
 class LevelCompletion extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
@@ -46,9 +45,7 @@ class LevelCompletion extends SpriteAnimationComponent
   void _reachedEnd(player_component.Player player) async {
     reachedEnd = true;
     player.reachedCheckpoint = true;
-    if (game.playSounds) {
-      FlameAudio.play('disappear.wav', volume: game.soundVolume);
-    }
+    game.playSfx('disappear.wav');
 
     animation = SpriteAnimation.fromFrameData(
       game.images.fromCache('Items/Checkpoints/End/End (Pressed) (64x64).png'),

@@ -4,7 +4,6 @@ import 'package:ct312h_project/components/custom_hitbox.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
-import 'package:flame_audio/flame_audio.dart';
 
 class Fruit extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure> {
@@ -47,9 +46,7 @@ class Fruit extends SpriteAnimationComponent
       game.collectedFruits++;
       game.updateFruitCounter();
 
-      if (game.playSounds) {
-        FlameAudio.play('collect_fruit.wav', volume: game.soundVolume);
-      }
+      game.playSfx('collect_fruit.wav');
 
       animation = SpriteAnimation.fromFrameData(
         game.images.fromCache('Items/Fruits/Collected.png'),

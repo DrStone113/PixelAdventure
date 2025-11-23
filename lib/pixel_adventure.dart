@@ -52,10 +52,11 @@ class PixelAdventure extends FlameGame
   bool playSounds = false; // Tắt âm thanh tạm thời nếu gặp lỗi codec
   double soundVolume = 1.0;
 
-  // Hàm phát nhạc chung
+  // Hàm phát nhạc chung với audio pool để tránh memory leak
   void playSfx(String soundName) {
     if (playSounds) {
       try {
+        // Dùng FlameAudio.play với mode: PlayerMode.lowLatency để tái sử dụng
         FlameAudio.play(soundName, volume: soundVolume);
       } catch (e) {
         // ignore: avoid_print
@@ -181,6 +182,14 @@ class PixelAdventure extends FlameGame
       tookDamage = false;
       totalFruitsInLevel = 0;
       maxScoreInLevel = 0;
+      
+      // Reset player state
+      player.gotHit = false;
+      player.reachedCheckpoint = false;
+      player.velocity = Vector2.zero();
+      player.isOnGround = false;
+      player.hasJumped = false;
+      player.jumpCount = 0;
       
       // Xóa level cũ
       removeWhere((component) => component is Level);

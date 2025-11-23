@@ -3,7 +3,6 @@ import 'dart:ui'; // Để dùng lerpDouble
 
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
-import 'package:flame_audio/flame_audio.dart';
 // SỬA LẠI IMPORT ĐÚNG TÊN DỰ ÁN CỦA BẠN
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
@@ -135,9 +134,7 @@ class Chicken extends SpriteAnimationGroupComponent
   void collidedWithPlayer() async {
     // Logic: Nếu người chơi đang rơi xuống và ở trên đầu con gà -> Gà chết
     if (player.velocity.y > 0 && player.y + player.height > position.y) {
-      if (game.playSounds) {
-        FlameAudio.play('bounce.wav', volume: game.soundVolume);
-      }
+      game.playSfx('bounce.wav');
       gotStomped = true;
       current = State.hit;
       player.velocity.y = -_bounceHeight; // Người chơi nảy lên
