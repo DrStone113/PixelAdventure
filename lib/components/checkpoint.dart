@@ -4,31 +4,28 @@ import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
-import 'package:flame_audio/flame_audio.dart';
 
 class Checkpoint extends SpriteAnimationComponent
     with HasGameReference<PixelAdventure>, CollisionCallbacks {
-  Checkpoint({
-    position,
-    size,
-  }) : super(
-          position: position,
-          size: size,
-        );
+  Checkpoint({super.position, super.size});
 
   bool reachedCheckpoint = false;
 
   @override
   FutureOr<void> onLoad() {
     // debugMode = true;
-    add(RectangleHitbox(
-      position: Vector2(18, 56),
-      size: Vector2(12, 8),
-      collisionType: CollisionType.passive,
-    ));
+    add(
+      RectangleHitbox(
+        position: Vector2(18, 56),
+        size: Vector2(12, 8),
+        collisionType: CollisionType.passive,
+      ),
+    );
 
     animation = SpriteAnimation.fromFrameData(
-      game.images.fromCache('Items/Checkpoints/Checkpoint/Checkpoint (No Flag).png'),
+      game.images.fromCache(
+        'Items/Checkpoints/Checkpoint/Checkpoint (No Flag).png',
+      ),
       SpriteAnimationData.sequenced(
         amount: 1,
         stepTime: 1,
@@ -40,18 +37,27 @@ class Checkpoint extends SpriteAnimationComponent
 
   @override
   void onCollisionStart(
-      Set<Vector2> intersectionPoints, PositionComponent other) {
-    if (other is Player && !reachedCheckpoint) _reachedCheckpoint(other);
+    Set<Vector2> intersectionPoints,
+    PositionComponent other,
+  ) {
+    if (other is Player && !reachedCheckpoint) _reachedCheckpoint();
     super.onCollisionStart(intersectionPoints, other);
   }
 
-  void _reachedCheckpoint(Player player) async {
+  void _reachedCheckpoint() async {
     reachedCheckpoint = true;
-    player.startingPosition = Vector2(position.x, position.y);
-    if (game.playSounds) FlameAudio.play('checkpoint.wav', volume: game.soundVolume);
+
+    game.playSfx('collect_fruit.wav');
     
+    // Lưu checkpoint position vào game
+    game.checkpointPosition = Vector2(position.x, position.y);
+    game.hasReachedCheckpoint = true;
+
+    // Chạy animation cờ bay ra
     animation = SpriteAnimation.fromFrameData(
-      game.images.fromCache('Items/Checkpoints/Checkpoint/Checkpoint (Flag Out) (64x64).png'),
+      game.images.fromCache(
+        'Items/Checkpoints/Checkpoint/Checkpoint (Flag Out) (64x64).png',
+      ),
       SpriteAnimationData.sequenced(
         amount: 26,
         stepTime: 0.05,
@@ -61,8 +67,12 @@ class Checkpoint extends SpriteAnimationComponent
     );
 
     await animationTicker?.completed;
+
+    // Chuyển sang animation cờ bay nhẹ (Idle)
     animation = SpriteAnimation.fromFrameData(
-      game.images.fromCache('Items/Checkpoints/Checkpoint/Checkpoint (Flag Idle)(64x64).png'),
+      game.images.fromCache(
+        'Items/Checkpoints/Checkpoint/Checkpoint (Flag Idle)(64x64).png',
+      ),
       SpriteAnimationData.sequenced(
         amount: 10,
         stepTime: 0.05,

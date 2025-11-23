@@ -19,11 +19,11 @@
             "expandedObjectLayers": [
                 2
             ],
-            "scale": 1.6803124999999999,
-            "selectedLayer": 1,
+            "scale": 1.5,
+            "selectedLayer": 2,
             "viewCenter": {
-                "x": 320.1785382183374,
-                "y": 183.8943648874838
+                "x": 351.3333333333333,
+                "y": 199.66666666666663
             }
         },
         "Pixel Adventure.tsx": {

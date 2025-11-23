@@ -6,12 +6,9 @@ import 'package:flame/components.dart';
 
 class Spike extends SpriteAnimationComponent with HasGameReference<PixelAdventure> {
   Spike({
-    position,
-    size,
-  }) : super(
-          position: position,
-          size: size,
-        );
+    super.position,
+    super.size,
+  });
 
   @override
   FutureOr<void> onLoad() {
