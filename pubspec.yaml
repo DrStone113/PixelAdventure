@@ -77,4 +77,5 @@ flutter:
     - assets/images/Menu/Levels/
     - assets/images/Menu/Text/
     - assets/audio/
+    - assets/audio/songs/
     - assets/images/Enemies/Chicken/

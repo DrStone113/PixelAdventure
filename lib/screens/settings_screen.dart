@@ -136,6 +136,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     setState(() => _playSounds = value);
                                     widget.game.playSounds = value;
                                     _saveSetting('playSounds', value ? '1' : '0');
+                                    
+                                    // Play/stop music based on setting
+                                    if (value) {
+                                      widget.game.playMenuMusic();
+                                    } else {
+                                      widget.game.stopAllMusic();
+                                    }
                                   },
                                 ),
                               ),
@@ -156,6 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   onChanged: (value) {
                                     setState(() => _soundVolume = value);
                                     widget.game.soundVolume = value;
+                                    widget.game.updateMusicVolume();
                                     _saveSetting('soundVolume', value.toString());
                                   },
                                 ),
@@ -275,7 +283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         context.pop();
                         // Nếu đang trong pause menu thì không add MainMenu
                         if (!widget.game.overlays.isActive('PauseMenu')) {
-                          widget.game.overlays.add('MainMenu');
+                          widget.game.showMainMenu();
                         }
                       },
                     ),

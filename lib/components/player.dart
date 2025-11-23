@@ -59,6 +59,7 @@ class Player extends SpriteAnimationGroupComponent
   bool isDropping = false;
   double dropTimer = 0;
   final double dropDuration = 0.3; // 0.3 giây để rơi qua platform
+  bool hasDropped = false; // Theo dõi xem đã dropdown trong lần ấn này chưa
   
   // Health system
   int maxHealth = 9; // 3 mạng x 3 tim
@@ -153,9 +154,12 @@ class Player extends SpriteAnimationGroupComponent
         keysPressed.contains(LogicalKeyboardKey.keyS) ||
         keysPressed.contains(LogicalKeyboardKey.arrowDown);
     
-    if (isDownKeyPressed && isOnGround) {
+    if (isDownKeyPressed && isOnGround && !hasDropped) {
       isDropping = true;
       dropTimer = dropDuration;
+      hasDropped = true; // Đánh dấu đã dropdown
+    } else if (!isDownKeyPressed) {
+      hasDropped = false; // Reset khi thả phím
     }
 
     return super.onKeyEvent(event, keysPressed);

@@ -94,7 +94,7 @@ class PauseMenu extends StatelessWidget {
                     size: 64,
                     onPressed: () {
                       game.overlays.remove('PauseMenu');
-                      game.overlays.add('MainMenu');
+                      game.showMainMenu();
                       game.score = 0;
                     },
                   ),

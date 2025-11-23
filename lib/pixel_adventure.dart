@@ -37,6 +37,10 @@ class PixelAdventure extends FlameGame
   int collectedFruits = 0;
   bool tookDamage = false;
   int maxScoreInLevel = 0; // Điểm tối đa của màn
+  
+  // Achievement tracking
+  double levelStartTime = 0;
+  int totalFruitsCollected = 0; // Tổng số quả đã ăn (tất cả level)
 
   @override
   Color backgroundColor() => const Color(0xFF211F30);
@@ -49,19 +53,139 @@ class PixelAdventure extends FlameGame
   late FruitCounter fruitCounter;
 
   bool showMobileControls = true;
-  bool playSounds = false; // Tắt âm thanh tạm thời nếu gặp lỗi codec
+  bool playSounds = true; // Sẽ được load từ database trong onLoad()
   double soundVolume = 1.0;
+
+  // Background music
+  bool _isPlayingMenuMusic = false;
+  bool _isPlayingLevelMusic = false;
+
+  // Audio pool để quản lý và tái sử dụng audio players
+  final Map<String, int> _soundPlayCount = {};
+  final Map<String, DateTime> _lastPlayTime = {};
+  static const int maxConcurrentSounds = 3; // Giới hạn số âm thanh cùng loại phát đồng thời
+  static const Duration soundCooldown = Duration(milliseconds: 50); // Cooldown giữa các lần phát
 
   // Hàm phát nhạc chung với audio pool để tránh memory leak
   void playSfx(String soundName) {
-    if (playSounds) {
-      try {
-        // Dùng FlameAudio.play với mode: PlayerMode.lowLatency để tái sử dụng
-        FlameAudio.play(soundName, volume: soundVolume);
-      } catch (e) {
+    if (!playSounds) return;
+    
+    try {
+      final now = DateTime.now();
+      
+      // Kiểm tra cooldown - tránh spam âm thanh
+      if (_lastPlayTime.containsKey(soundName)) {
+        final timeSinceLastPlay = now.difference(_lastPlayTime[soundName]!);
+        if (timeSinceLastPlay < soundCooldown) {
+          return; // Bỏ qua nếu phát quá nhanh
+        }
+      }
+      
+      // Kiểm tra số lượng âm thanh đang phát
+      final currentCount = _soundPlayCount[soundName] ?? 0;
+      if (currentCount >= maxConcurrentSounds) {
+        return; // Bỏ qua nếu đã đạt giới hạn
+      }
+      
+      // Tăng counter
+      _soundPlayCount[soundName] = currentCount + 1;
+      _lastPlayTime[soundName] = now;
+      
+      // Phát âm thanh với AudioPool (tự động quản lý và tái sử dụng)
+      FlameAudio.play(soundName, volume: soundVolume).then((_) {
+        // Giảm counter sau khi phát xong
+        _soundPlayCount[soundName] = (_soundPlayCount[soundName] ?? 1) - 1;
+      }).catchError((e) {
         // ignore: avoid_print
         print("Lỗi phát âm thanh $soundName: $e");
-      }
+        _soundPlayCount[soundName] = (_soundPlayCount[soundName] ?? 1) - 1;
+      });
+    } catch (e) {
+      // ignore: avoid_print
+      print("Lỗi phát âm thanh $soundName: $e");
+    }
+  }
+  
+  // Hàm dọn dẹp audio khi dispose
+  @override
+  void onRemove() {
+    _soundPlayCount.clear();
+    _lastPlayTime.clear();
+    stopAllMusic();
+    FlameAudio.audioCache.clearAll();
+    super.onRemove();
+  }
+  
+  // --- BACKGROUND MUSIC MANAGEMENT ---
+  Future<void> playMenuMusic() async {
+    if (!playSounds || _isPlayingMenuMusic) return;
+    
+    stopLevelMusic();
+    
+    try {
+      // FlameAudio.bgm dùng chung audioCache đã có prefix 'assets/audio/'
+      // Chỉ cần path từ songs/ trở đi
+      await FlameAudio.bgm.play(
+        'songs/PixelAdventure-MainMenu.mp3',
+        volume: soundVolume * 0.5,
+      );
+      
+      _isPlayingMenuMusic = true;
+      _isPlayingLevelMusic = false;
+      // ignore: avoid_print
+      print('🎵 Playing menu music (looping)');
+    } catch (e) {
+      // ignore: avoid_print
+      print('Error playing menu music: $e');
+    }
+  }
+  
+  Future<void> playLevelMusic() async {
+    if (!playSounds || _isPlayingLevelMusic) return;
+    
+    stopMenuMusic();
+    
+    try {
+      // FlameAudio.bgm dùng chung audioCache đã có prefix 'assets/audio/'
+      // Chỉ cần path từ songs/ trở đi
+      await FlameAudio.bgm.play(
+        'songs/PixelAdventure-Level.mp3',
+        volume: soundVolume * 0.5,
+      );
+      
+      _isPlayingLevelMusic = true;
+      _isPlayingMenuMusic = false;
+      // ignore: avoid_print
+      print('🎵 Playing level music (looping)');
+    } catch (e) {
+      // ignore: avoid_print
+      print('Error playing level music: $e');
+    }
+  }
+  
+  void stopMenuMusic() {
+    if (_isPlayingMenuMusic) {
+      FlameAudio.bgm.stop();
+      _isPlayingMenuMusic = false;
+    }
+  }
+  
+  void stopLevelMusic() {
+    if (_isPlayingLevelMusic) {
+      FlameAudio.bgm.stop();
+      _isPlayingLevelMusic = false;
+    }
+  }
+  
+  void stopAllMusic() {
+    FlameAudio.bgm.stop();
+    _isPlayingMenuMusic = false;
+    _isPlayingLevelMusic = false;
+  }
+  
+  void updateMusicVolume() {
+    if (_isPlayingMenuMusic || _isPlayingLevelMusic) {
+      FlameAudio.bgm.audioPlayer.setVolume(soundVolume * 0.5);
     }
   }
 
@@ -107,10 +231,24 @@ class PixelAdventure extends FlameGame
       player.character = savedCharacter;
     }
 
-    // 3. Load âm thanh (với error handling)
+    // 2.5. Load settings âm thanh từ database
+    final soundsStr = await DatabaseService.getSetting('playSounds');
+    final volumeStr = await DatabaseService.getSetting('soundVolume');
+    final controlsStr = await DatabaseService.getSetting('showMobileControls');
+    final totalFruitsStr = await DatabaseService.getSetting('totalFruitsCollected');
+    
+    playSounds = soundsStr == '1' || soundsStr == null; // Mặc định bật nếu chưa có setting
+    soundVolume = double.tryParse(volumeStr ?? '1.0') ?? 1.0;
+    showMobileControls = controlsStr == '1' || controlsStr == null;
+    totalFruitsCollected = int.tryParse(totalFruitsStr ?? '0') ?? 0;
+
+    // 3. Load âm thanh với audio pool (với error handling)
     if (playSounds) {
       try {
-        // Preload audio files
+        // Cấu hình audio cache với giới hạn
+        FlameAudio.audioCache.prefix = 'assets/audio/';
+        
+        // Preload audio files vào cache
         await FlameAudio.audioCache.loadAll([
           'jump.wav',
           'hit.wav',
@@ -118,8 +256,9 @@ class PixelAdventure extends FlameGame
           'disappear.wav',
           'bounce.wav',
         ]);
+        
         // ignore: avoid_print
-        print("Âm thanh đã load thành công");
+        print("Âm thanh đã load thành công với audio pool");
       } catch (e) {
         // ignore: avoid_print
         print("Lỗi nạp âm thanh: $e");
@@ -147,6 +286,9 @@ class PixelAdventure extends FlameGame
     // 6. Hiện Menu và Pause Game
     overlays.add('MainMenu');
     pauseEngine();
+    
+    // 7. Phát nhạc menu
+    playMenuMusic();
 
     return super.onLoad();
   }
@@ -182,6 +324,9 @@ class PixelAdventure extends FlameGame
       tookDamage = false;
       totalFruitsInLevel = 0;
       maxScoreInLevel = 0;
+      
+      // Reset level timer
+      levelStartTime = 0;
       
       // Reset player state
       player.gotHit = false;
@@ -239,7 +384,25 @@ class PixelAdventure extends FlameGame
     if (index >= 0 && index < levelNames.length) {
       currentLevelIndex = index;
       _loadLevel(); // Gọi hàm chuyển level có delay
+      playLevelMusic(); // Phát nhạc level
     }
+  }
+  
+  // Override resumeEngine để tự động play level music
+  @override
+  void resumeEngine() {
+    super.resumeEngine();
+    // Chỉ play level music nếu không có overlay nào (đang chơi game)
+    if (overlays.activeOverlays.isEmpty) {
+      playLevelMusic();
+    }
+  }
+  
+  // Helper function để show main menu với music
+  void showMainMenu() {
+    overlays.add('MainMenu');
+    playMenuMusic();
+    pauseEngine();
   }
 
 
@@ -341,7 +504,43 @@ class PixelAdventure extends FlameGame
     if (showMobileControls) {
       updateJoystick();
     }
+    
+    // Track level time (chỉ khi game đang chạy)
+    if (!paused && levelStartTime > 0) {
+      levelStartTime += dt;
+    } else if (!paused && levelStartTime == 0) {
+      levelStartTime = dt; // Bắt đầu đếm thời gian
+    }
+    
     super.update(dt);
+  }
+  
+  // --- HÀM KIỂM TRA VÀ UNLOCK ACHIEVEMENTS ---
+  Future<void> _checkAndUnlockAchievements() async {
+    // Achievement 1: First Steps - Complete your first level
+    if (!await DatabaseService.isAchievementUnlocked('First Steps')) {
+      await DatabaseService.unlockAchievement('First Steps');
+      // ignore: avoid_print
+      print('🏆 Achievement Unlocked: First Steps');
+    }
+    
+    // Achievement 2: Fruit Collector - Collect 50 fruits (tổng cộng)
+    // Cập nhật tổng số quả đã ăn
+    totalFruitsCollected += collectedFruits;
+    await DatabaseService.saveSetting('totalFruitsCollected', totalFruitsCollected.toString());
+    
+    if (totalFruitsCollected >= 50 && !await DatabaseService.isAchievementUnlocked('Fruit Collector')) {
+      await DatabaseService.unlockAchievement('Fruit Collector');
+      // ignore: avoid_print
+      print('🏆 Achievement Unlocked: Fruit Collector ($totalFruitsCollected fruits)');
+    }
+    
+    // Achievement 3: Speed Runner - Complete a level in under 30 seconds
+    if (levelStartTime > 0 && levelStartTime < 30 && !await DatabaseService.isAchievementUnlocked('Speed Runner')) {
+      await DatabaseService.unlockAchievement('Speed Runner');
+      // ignore: avoid_print
+      print('🏆 Achievement Unlocked: Speed Runner (${levelStartTime.toStringAsFixed(1)}s)');
+    }
   }
 
   // --- HÀM XỬ LÝ KHI QUA MÀN ---
@@ -375,17 +574,20 @@ class PixelAdventure extends FlameGame
     final stars = calculateStars();
     await DatabaseService.saveLevelStars(levelNames[currentLevelIndex], stars);
     
-    // 3. Hiển thị notification
+    // 3. Kiểm tra và unlock achievements
+    await _checkAndUnlockAchievements();
+    
+    // 4. Hiển thị notification
     await NotificationService.showLevelCompleted(
       currentLevelIndex + 1,
       currentScore,
     );
 
-    // 4. Reset nhân vật
+    // 5. Reset nhân vật
     player.position = player.startingPosition;
     player.velocity = Vector2.zero();
 
-    // 5. Pause game
+    // 6. Pause game
     pauseEngine();
   }
 }

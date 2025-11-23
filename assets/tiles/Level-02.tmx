@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="23" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="372">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="40" height="23" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="378">
  <tileset firstgid="1" source="Pixel Adventure.tsx"/>
  <layer id="1" name="Background" width="40" height="23">
   <properties>
@@ -12,7 +12,7 @@
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,14,15,111,112,
-112,113,15,15,15,15,0,0,0,13,14,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
+112,113,13,14,14,15,0,0,0,13,14,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,111,112,
 112,113,0,0,0,0,0,0,0,0,0,0,0,0,13,14,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13,14,15,111,112,
@@ -36,13 +36,8 @@
   <object id="24" x="608" y="32" width="16" height="320"/>
   <object id="26" x="16" y="16" width="16" height="320"/>
   <object id="28" x="32" y="288" width="112" height="48"/>
-  <object id="349" x="401.087" y="225.543" width="46.7391" height="14.1304"/>
-  <object id="351" x="401.63" y="225.543" width="46.7391" height="14.1304"/>
-  <object id="353" x="305.978" y="191.848" width="46.7391" height="14.1304"/>
   <object id="354" x="225.543" y="145.109" width="46.7391" height="14.1304"/>
-  <object id="355" x="146.196" y="97.2826" width="46.7391" height="14.1304"/>
   <object id="359" x="34.3913" y="271.348" width="16" height="16"/>
-  <object id="360" x="34.7826" y="95.6522" width="61.9565" height="15.2174"/>
   <object id="364" x="464" y="288" width="48" height="48"/>
   <object id="365" x="512" y="288" width="48" height="48"/>
   <object id="367" x="496" y="240" width="64" height="16"/>
@@ -50,6 +45,11 @@
   <object id="369" x="560" y="80" width="48" height="16"/>
   <object id="370" x="560" y="144" width="48" height="16"/>
   <object id="371" x="16" y="336" width="607.333" height="16"/>
+  <object id="372" x="32" y="96" width="64" height="16"/>
+  <object id="373" x="144" y="96" width="48" height="16"/>
+  <object id="375" x="304" y="192" width="48" height="16"/>
+  <object id="376" x="400" y="224" width="48" height="16"/>
+  <object id="377" x="560" y="240" width="48" height="96"/>
  </objectgroup>
  <objectgroup id="3" name="Spawnpoints" offsetx="0" offsety="-4.34783">
   <object id="13" name="Player" type="Player" x="69.1304" y="257.087" width="32" height="32"/>

@@ -1,5 +1,6 @@
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
+import 'package:ct312h_project/components/animated_background.dart';
 import 'package:ct312h_project/services/database_service.dart';
 import 'package:flutter/material.dart';
 
@@ -42,18 +43,13 @@ class _SelectLevelState extends State<SelectLevel> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      body: Container(
-        width: size.width,
-        height: size.height,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/Background/Yellow.png'),
-            repeat: ImageRepeat.repeat,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+      body: AnimatedBackground(
+          imagePath: 'assets/images/Background/Yellow.png',
+          scrollSpeed: 25.0,
+          child: SizedBox(
+            width: size.width,
+            height: size.height,
+            child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Title
@@ -114,9 +110,9 @@ class _SelectLevelState extends State<SelectLevel> {
                 },
               ),
             ],
+            ),
           ),
         ),
-      ),
     );
   }
 

@@ -7,6 +7,7 @@ class DropButton extends SpriteComponent
     with HasGameReference<PixelAdventure>, TapCallbacks {
   final margin = 32.0;
   final buttonSize = 32.0; // Nhỏ hơn một nửa jump button (64/2)
+  bool isPressed = false; // Theo dõi trạng thái nút
 
   DropButton();
 
@@ -37,11 +38,26 @@ class DropButton extends SpriteComponent
 
   @override
   void onTapDown(TapDownEvent event) {
-    // Kích hoạt dropdown nếu đang đứng trên platform
-    if (game.player.isOnGround) {
+    // Kích hoạt dropdown nếu đang đứng trên platform và chưa ấn
+    if (game.player.isOnGround && !isPressed) {
       game.player.isDropping = true;
       game.player.dropTimer = game.player.dropDuration;
+      isPressed = true;
     }
     super.onTapDown(event);
+  }
+
+  @override
+  void onTapUp(TapUpEvent event) {
+    // Reset khi thả nút
+    isPressed = false;
+    super.onTapUp(event);
+  }
+
+  @override
+  void onTapCancel(TapCancelEvent event) {
+    // Reset khi cancel
+    isPressed = false;
+    super.onTapCancel(event);
   }
 }

@@ -1,6 +1,7 @@
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/services/database_service.dart';
 import 'package:ct312h_project/components/pixel_button.dart';
+import 'package:ct312h_project/components/animated_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/widgets.dart';
@@ -68,18 +69,13 @@ class _CharacterSelectionState extends State<CharacterSelection>
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      body: Container(
-        width: size.width,
-        height: size.height,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/Background/Green.png'),
-            repeat: ImageRepeat.repeat,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+      body: AnimatedBackground(
+          imagePath: 'assets/images/Background/Green.png',
+          scrollSpeed: 25.0,
+          child: SizedBox(
+            width: size.width,
+            height: size.height,
+            child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               // Title
@@ -131,7 +127,7 @@ class _CharacterSelectionState extends State<CharacterSelection>
                     size: 56,
                     onPressed: () {
                       widget.game.overlays.remove('CharacterSelection');
-                      widget.game.overlays.add('MainMenu');
+                      widget.game.showMainMenu();
                     },
                   ),
 
@@ -145,9 +141,9 @@ class _CharacterSelectionState extends State<CharacterSelection>
                 ],
               ),
             ],
+            ),
           ),
         ),
-      ),
     );
   }
 

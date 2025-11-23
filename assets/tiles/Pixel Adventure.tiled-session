@@ -20,10 +20,10 @@
                 2
             ],
             "scale": 1.5,
-            "selectedLayer": 2,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 351.3333333333333,
-                "y": 199.66666666666663
+                "x": 570,
+                "y": 297.66666666666663
             }
         },
         "Pixel Adventure.tsx": {
