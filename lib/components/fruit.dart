@@ -45,6 +45,8 @@ class Fruit extends SpriteAnimationComponent
 
       // --- CỘNG ĐIỂM Ở ĐÂY ---
       game.score += 10;
+      game.collectedFruits++;
+      game.updateFruitCounter();
       print("Điểm hiện tại: ${game.score}");
 
       if (game.playSounds) {

@@ -55,6 +55,11 @@ class Player extends SpriteAnimationGroupComponent
   int jumpCount = 0;
   final int maxJumps = 2;
   
+  // Dropdown through platform
+  bool isDropping = false;
+  double dropTimer = 0;
+  final double dropDuration = 0.3; // 0.3 giây để rơi qua platform
+  
   // Health system
   int maxHealth = 9; // 3 mạng x 3 tim
   int currentHealth = 9;
@@ -98,6 +103,14 @@ class Player extends SpriteAnimationGroupComponent
       }
     }
     
+    // Cập nhật dropdown timer
+    if (isDropping) {
+      dropTimer -= dt;
+      if (dropTimer <= 0) {
+        isDropping = false;
+      }
+    }
+    
     if (!gotHit && !reachedCheckpoint) {
       _updatePlayerState();
       _updatePlayerMovement(dt);
@@ -129,6 +142,16 @@ class Player extends SpriteAnimationGroupComponent
     // Check for jump (Space key)
     if (keysPressed.contains(LogicalKeyboardKey.space)) {
       hasJumped = true;
+    }
+    
+    // Check for dropdown (S or Arrow Down)
+    final isDownKeyPressed =
+        keysPressed.contains(LogicalKeyboardKey.keyS) ||
+        keysPressed.contains(LogicalKeyboardKey.arrowDown);
+    
+    if (isDownKeyPressed && isOnGround) {
+      isDropping = true;
+      dropTimer = dropDuration;
     }
 
     return super.onKeyEvent(event, keysPressed);
@@ -371,6 +394,9 @@ class Player extends SpriteAnimationGroupComponent
   void _checkVerticalCollisions() {
     for (final block in collisionBlocks) {
       if (block.isPlatform) {
+        // Bỏ qua platform nếu đang dropdown
+        if (isDropping) continue;
+        
         if (checkCollision(this, block)) {
           if (velocity.y > 0) {
             velocity.y = 0;

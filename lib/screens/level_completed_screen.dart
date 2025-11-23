@@ -98,6 +98,8 @@ class LevelCompletedScreen extends StatelessWidget {
                     onPressed: () {
                       game.overlays.remove('LevelCompleted');
                       game.score = 0;
+                      game.collectedFruits = 0;
+                      game.tookDamage = false;
                       game.player.currentHealth = game.player.maxHealth;
                       game.updateHealthDisplay();
                       game.loadLevelSpecific(game.currentLevelIndex);
@@ -114,6 +116,8 @@ class LevelCompletedScreen extends StatelessWidget {
                     onPressed: () {
                       game.overlays.remove('LevelCompleted');
                       game.score = 0;
+                      game.collectedFruits = 0;
+                      game.tookDamage = false;
                       game.player.currentHealth = game.player.maxHealth;
                       game.updateHealthDisplay();
                       if (game.currentLevelIndex < game.levelNames.length - 1) {
@@ -134,6 +138,8 @@ class LevelCompletedScreen extends StatelessWidget {
                     size: 56,
                     onPressed: () {
                       game.score = 0;
+                      game.collectedFruits = 0;
+                      game.tookDamage = false;
                       game.player.currentHealth = game.player.maxHealth;
                       game.updateHealthDisplay();
                       game.overlays.remove('LevelCompleted');

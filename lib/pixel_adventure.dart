@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/level.dart';
 import 'package:ct312h_project/components/jump_button.dart';
+import 'package:ct312h_project/components/dropdown_button.dart' as drop;
 import 'package:ct312h_project/components/pause_button.dart';
 import 'package:ct312h_project/components/health_bar.dart';
+import 'package:ct312h_project/components/fruit_counter.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -22,7 +24,7 @@ class PixelAdventure extends FlameGame
         TapCallbacks {
   // --- QUẢN LÝ ĐIỂM VÀ LEVEL ---
   int score = 0;
-  List<String> levelNames = ['Level-01', 'Level-02'];
+  List<String> levelNames = List.generate(50, (index) => 'Level-${(index + 1).toString().padLeft(2, '0')}');
   int currentLevelIndex = 0;
   
   // Checkpoint system
@@ -33,6 +35,7 @@ class PixelAdventure extends FlameGame
   int totalFruitsInLevel = 0;
   int collectedFruits = 0;
   bool tookDamage = false;
+  int maxScoreInLevel = 0; // Điểm tối đa của màn
 
   @override
   Color backgroundColor() => const Color(0xFF211F30);
@@ -42,6 +45,7 @@ class PixelAdventure extends FlameGame
   Player player = Player(character: 'Pink Man');
   late JoystickComponent joystick;
   late HealthBar healthBar;
+  late FruitCounter fruitCounter;
 
   bool showMobileControls = true;
   bool playSounds = false; // Tắt âm thanh tạm thời nếu gặp lỗi codec
@@ -96,11 +100,13 @@ class PixelAdventure extends FlameGame
     if (showMobileControls) {
       addJoystick();
       addJumpButton();
+      addDropdownButton();
       addPauseButton();
     }
     
-    // 5.5. Thêm health bar
+    // 5.5. Thêm health bar và fruit counter
     addHealthBar();
+    addFruitCounter();
 
     // 6. Hiện Menu và Pause Game
     overlays.add('MainMenu');
@@ -138,6 +144,8 @@ class PixelAdventure extends FlameGame
       // Reset star tracking
       collectedFruits = 0;
       tookDamage = false;
+      totalFruitsInLevel = 0;
+      maxScoreInLevel = 0;
       
       // Xóa level cũ
       removeWhere((component) => component is Level);
@@ -157,23 +165,28 @@ class PixelAdventure extends FlameGame
         // Xóa buttons cũ trong viewport
         cam.viewport.removeWhere((component) => 
           component is JoystickComponent || 
-          component is JumpButton || 
+          component is JumpButton ||
+          component is drop.DropButton ||
           component is PauseButton ||
-          component is HealthBar
+          component is HealthBar ||
+          component is FruitCounter
         );
         
         // Thêm lại buttons mới
         addJoystick();
         addJumpButton();
+        addDropdownButton();
         addPauseButton();
       }
       
-      // Thêm lại health bar
+      // Thêm lại health bar và fruit counter
       addHealthBar();
+      addFruitCounter();
       
       // Reset health của player
       player.currentHealth = player.maxHealth;
       updateHealthDisplay();
+      updateFruitCounter();
     });
   }
 
@@ -201,6 +214,10 @@ class PixelAdventure extends FlameGame
   void addJumpButton() {
     cam.viewport.add(JumpButton());
   }
+  
+  void addDropdownButton() {
+    cam.viewport.add(drop.DropButton());
+  }
 
   void addPauseButton() {
     cam.viewport.add(PauseButton());
@@ -215,6 +232,18 @@ class PixelAdventure extends FlameGame
   
   void updateHealthDisplay() {
     healthBar.updateHealth(player.currentHealth);
+  }
+  
+  void addFruitCounter() {
+    // Vị trí: bên trái nút pause, dời vào trong hơn
+    fruitCounter = FruitCounter(
+      position: Vector2(cam.viewport.virtualSize.x - 120, 10),
+    );
+    cam.viewport.add(fruitCounter);
+  }
+  
+  void updateFruitCounter() {
+    fruitCounter.updateCounter();
   }
   
   int calculateStars() {

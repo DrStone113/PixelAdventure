@@ -33,6 +33,9 @@ class Level extends World
       _scrollingBackground();
       _spawningObjects();
       _addCollisions();
+      
+      // Cập nhật fruit counter sau khi đã đếm xong tất cả fruits
+      game.updateFruitCounter();
     } catch (e) {
       print("Lỗi load level: $e");
     }
@@ -102,6 +105,8 @@ class Level extends World
               size: Vector2(spawnPoint.width, spawnPoint.height),
             );
             add(fruit);
+            game.totalFruitsInLevel++; // Đếm tổng số fruit
+            game.maxScoreInLevel += 10; // Mỗi fruit = 10 điểm
             break;
 
           case 'Saw':
