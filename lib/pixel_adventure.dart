@@ -2,14 +2,16 @@ import 'dart:async';
 import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/level.dart';
 import 'package:ct312h_project/components/jump_button.dart';
+import 'package:ct312h_project/components/pause_button.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:ct312h_project/services/score_service.dart';
-// Import các màn hình giao diện
-import 'package:ct312h_project/screens/select_level.dart';
+import 'package:ct312h_project/services/database_service.dart';
+import 'package:ct312h_project/services/user_manager.dart';
+import 'package:ct312h_project/services/notification_service.dart';
 
 class PixelAdventure extends FlameGame
     with
@@ -31,13 +33,17 @@ class PixelAdventure extends FlameGame
   late JoystickComponent joystick;
 
   bool showMobileControls = true;
-  bool playSounds = true;
+  bool playSounds = false; // Tắt âm thanh tạm thời nếu gặp lỗi codec
   double soundVolume = 1.0;
 
   // Hàm phát nhạc chung
   void playSfx(String soundName) {
     if (playSounds) {
-      FlameAudio.play(soundName, volume: soundVolume);
+      try {
+        FlameAudio.play(soundName, volume: soundVolume);
+      } catch (e) {
+        print("Lỗi phát âm thanh $soundName: $e");
+      }
     }
   }
 
@@ -46,9 +52,10 @@ class PixelAdventure extends FlameGame
     // 1. Load toàn bộ ảnh
     await images.loadAllImages();
 
-    // 2. Load âm thanh
+    // 2. Load âm thanh (với error handling)
     if (playSounds) {
       try {
+        // Preload audio files
         await FlameAudio.audioCache.loadAll([
           'jump.wav',
           'hit.wav',
@@ -56,8 +63,11 @@ class PixelAdventure extends FlameGame
           'disappear.wav',
           'bounce.wav',
         ]);
+        print("Âm thanh đã load thành công");
       } catch (e) {
         print("Lỗi nạp âm thanh: $e");
+        // Disable sounds if loading fails
+        playSounds = false;
       }
     }
 
@@ -69,6 +79,7 @@ class PixelAdventure extends FlameGame
     if (showMobileControls) {
       addJoystick();
       addJumpButton();
+      addPauseButton();
     }
 
     // 5. Hiện Menu và Pause Game
@@ -123,10 +134,6 @@ class PixelAdventure extends FlameGame
     }
   }
 
-  @override
-  void onTapDown(TapDownEvent event) {
-    super.onTapDown(event);
-  }
 
   void addJoystick() {
     joystick = JoystickComponent(
@@ -144,21 +151,28 @@ class PixelAdventure extends FlameGame
     cam.viewport.add(JumpButton());
   }
 
+  void addPauseButton() {
+    cam.viewport.add(PauseButton());
+  }
+
   void updateJoystick() {
-    switch (joystick.direction) {
-      case JoystickDirection.left:
-      case JoystickDirection.upLeft:
-      case JoystickDirection.downLeft:
-        player.horizontalMovement = -1;
-        break;
-      case JoystickDirection.right:
-      case JoystickDirection.upRight:
-      case JoystickDirection.downRight:
-        player.horizontalMovement = 1;
-        break;
-      default:
-        player.horizontalMovement = 0;
-        break;
+    // Only update player movement if joystick is actually being used
+    // This prevents joystick from overriding keyboard input
+    if (joystick.direction != JoystickDirection.idle) {
+      switch (joystick.direction) {
+        case JoystickDirection.left:
+        case JoystickDirection.upLeft:
+        case JoystickDirection.downLeft:
+          player.horizontalMovement = -1;
+          break;
+        case JoystickDirection.right:
+        case JoystickDirection.upRight:
+        case JoystickDirection.downRight:
+          player.horizontalMovement = 1;
+          break;
+        default:
+          break;
+      }
     }
   }
 
@@ -171,7 +185,7 @@ class PixelAdventure extends FlameGame
   }
 
   // --- HÀM XỬ LÝ KHI QUA MÀN ---
-  void levelCompleted() {
+  void levelCompleted() async {
     print("Level Complete!");
 
     // 1. Hiện màn hình kết quả
@@ -179,15 +193,31 @@ class PixelAdventure extends FlameGame
 
     // 2. Lưu điểm
     int currentScore = score;
+    
+    // Lưu vào remote database
     ScoreService.saveScore(currentScore).then((_) {
       print("Score saved successfully");
     });
+    
+    // Lưu vào local database
+    final userName = await UserManager.getUserName();
+    await DatabaseService.saveLocalScore(
+      userName: userName,
+      score: currentScore,
+      levelName: levelNames[currentLevelIndex],
+    );
+    
+    // 3. Hiển thị notification
+    await NotificationService.showLevelCompleted(
+      currentLevelIndex + 1,
+      currentScore,
+    );
 
-    // 3. Reset nhân vật
+    // 4. Reset nhân vật
     player.position = player.startingPosition;
     player.velocity = Vector2.zero();
 
-    // 4. Pause game
+    // 5. Pause game
     pauseEngine();
   }
 }

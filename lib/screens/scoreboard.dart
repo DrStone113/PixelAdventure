@@ -1,5 +1,6 @@
 import 'package:ct312h_project/pixel_adventure.dart';
 import 'package:ct312h_project/services/score_service.dart';
+import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
 import 'package:pocketbase/pocketbase.dart';
 
@@ -118,26 +119,14 @@ class Scoreboard extends StatelessWidget {
             // 3. NÚT QUAY LẠI MENU
             Padding(
               padding: const EdgeInsets.all(20),
-              child: SizedBox(
-                width: 200,
-                height: 50,
-                child: ElevatedButton(
+              child: Center(
+                child: PixelButton(
+                  imagePath: 'assets/images/Menu/Buttons/Back.png',
+                  size: 64,
                   onPressed: () {
-                    // Ẩn bảng xếp hạng -> Menu sẽ tự hiện ra (vì Menu nằm dưới)
-                    // Hoặc xóa Scoreboard và add MainMenu
                     game.overlays.remove('Scoreboard');
                     game.overlays.add('MainMenu');
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                  ),
-                  child: const Text(
-                    'BACK TO MENU',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ),
               ),
             ),

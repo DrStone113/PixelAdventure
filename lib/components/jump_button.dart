@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:ct312h_project/pixel_adventure.dart'; // Sửa package nếu cần
-import 'package:flutter/material.dart'; // Cần cái này để dùng màu Colors.red
+// Cần cái này để dùng màu Colors.red
 
 class JumpButton extends SpriteComponent
     with HasGameReference<PixelAdventure>, TapCallbacks {

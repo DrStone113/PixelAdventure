@@ -84,16 +84,22 @@ class Player extends SpriteAnimationGroupComponent
   @override
   bool onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keysPressed) {
     horizontalMovement = 0;
+    
+    // Check for left movement keys (A or Arrow Left)
     final isLeftKeyPressed =
         keysPressed.contains(LogicalKeyboardKey.keyA) ||
         keysPressed.contains(LogicalKeyboardKey.arrowLeft);
+    
+    // Check for right movement keys (D or Arrow Right)
     final isRightKeyPressed =
         keysPressed.contains(LogicalKeyboardKey.keyD) ||
         keysPressed.contains(LogicalKeyboardKey.arrowRight);
 
+    // Apply horizontal movement
     horizontalMovement += isLeftKeyPressed ? -1 : 0;
     horizontalMovement += isRightKeyPressed ? 1 : 0;
 
+    // Check for jump (Space key)
     if (keysPressed.contains(LogicalKeyboardKey.space)) {
       hasJumped = true;
     }
@@ -273,8 +279,9 @@ class Player extends SpriteAnimationGroupComponent
     await animationTicker?.completed;
     animationTicker?.reset();
 
-    if (game.playSounds)
+    if (game.playSounds) {
       FlameAudio.play('disappear.wav', volume: game.soundVolume);
+    }
 
     // Dịch chuyển nhân vật về vị trí spawn nhưng ẩn đi (dùng Appearing anim)
     scale.x = 1;

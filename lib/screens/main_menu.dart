@@ -1,76 +1,111 @@
 import 'package:ct312h_project/pixel_adventure.dart';
+import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
 
 class MainMenu extends StatelessWidget {
-  // Tham chiếu đến game để điều khiển (start/pause)
   final PixelAdventure game;
 
   const MainMenu({super.key, required this.game});
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    
     return Scaffold(
-      backgroundColor: const Color(0xFF211F30), // Màu nền tím than của game
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // 1. TÊN GAME
-            const Text(
-              'PIXEL ADVENTURE',
-              style: TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: 4,
-                fontFamily: 'Pixel', // Nếu chưa set font thì nó ra font thường
+      body: Container(
+        width: size.width,
+        height: size.height,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/Background/Background.png'),
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.none,
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Title
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    child: const Text(
+                      'PIXEL ADVENTURE',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        letterSpacing: 2,
+                        shadows: [
+                          Shadow(
+                            offset: Offset(3, 3),
+                            color: Colors.black,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 40),
+
+                  // Play Button
+                  PixelButton(
+                    imagePath: 'assets/images/Menu/Buttons/Play.png',
+                    size: 80,
+                    onPressed: () {
+                      game.overlays.remove('MainMenu');
+                      game.overlays.add('CharacterSelection');
+                    },
+                  ),
+                  
+                  const SizedBox(height: 20),
+
+                  // Second row of buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // Achievements button
+                      PixelButton(
+                        imagePath: 'assets/images/Menu/Buttons/Achievements.png',
+                        size: 64,
+                        onPressed: () {
+                          game.overlays.remove('MainMenu');
+                          game.overlays.add('Achievements');
+                        },
+                      ),
+                      
+                      const SizedBox(width: 20),
+                      
+                      // Profile button (using Leaderboard icon)
+                      PixelButton(
+                        imagePath: 'assets/images/Menu/Buttons/Leaderboard.png',
+                        size: 64,
+                        onPressed: () {
+                          game.overlays.remove('MainMenu');
+                          game.overlays.add('Profile');
+                        },
+                      ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 20),
+
+                  // Third row - Settings button only
+                  PixelButton(
+                    imagePath: 'assets/images/Menu/Buttons/Settings.png',
+                    size: 64,
+                    onPressed: () {
+                      game.overlays.remove('MainMenu');
+                      game.overlays.add('Settings');
+                    },
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 50),
-
-            // 2. NÚT PLAY (SỬA LẠI ĐỂ MỞ TRANG CHỌN LEVEL)
-            SizedBox(
-              width: 200,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  // Thay vì resumeEngine ngay, ta mở màn hình chọn Level
-                  game.overlays.remove('MainMenu');
-                  game.overlays.add('SelectLevel');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black, // Màu chữ
-                ),
-                child: const Text(
-                  'PLAY',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // 3. NÚT SCOREBOARD
-            SizedBox(
-              width: 200,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  game.overlays.remove('MainMenu'); // Ẩn Menu
-                  game.overlays.add('Scoreboard'); // Hiện Bảng xếp hạng
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text(
-                  'SCOREBOARD',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

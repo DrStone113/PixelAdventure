@@ -46,8 +46,9 @@ class LevelCompletion extends SpriteAnimationComponent
   void _reachedEnd(player_component.Player player) async {
     reachedEnd = true;
     player.reachedCheckpoint = true;
-    if (game.playSounds)
+    if (game.playSounds) {
       FlameAudio.play('disappear.wav', volume: game.soundVolume);
+    }
 
     animation = SpriteAnimation.fromFrameData(
       game.images.fromCache('Items/Checkpoints/End/End (Pressed) (64x64).png'),
