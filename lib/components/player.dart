@@ -283,9 +283,14 @@ class Player extends SpriteAnimationGroupComponent
       FlameAudio.play('disappear.wav', volume: game.soundVolume);
     }
 
+    // Xác định vị trí respawn: checkpoint nếu có, không thì startingPosition
+    Vector2 respawnPosition = game.hasReachedCheckpoint && game.checkpointPosition != null
+        ? game.checkpointPosition!
+        : startingPosition;
+
     // Dịch chuyển nhân vật về vị trí spawn nhưng ẩn đi (dùng Appearing anim)
     scale.x = 1;
-    position = startingPosition - Vector2.all(32);
+    position = respawnPosition - Vector2.all(32);
     current = PlayerState.appearing;
 
     // Chờ animation 'Appearing' chạy xong
@@ -294,7 +299,7 @@ class Player extends SpriteAnimationGroupComponent
 
     // Reset mọi thứ để chơi tiếp
     velocity = Vector2.zero();
-    position = startingPosition;
+    position = respawnPosition;
     _updatePlayerState();
 
     // Mở khóa để có thể bị dính đòn lần tiếp theo

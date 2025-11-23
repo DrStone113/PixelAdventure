@@ -23,6 +23,10 @@ class PixelAdventure extends FlameGame
   int score = 0;
   List<String> levelNames = ['Level-01', 'Level-02'];
   int currentLevelIndex = 0;
+  
+  // Checkpoint system
+  Vector2? checkpointPosition;
+  bool hasReachedCheckpoint = false;
 
   @override
   Color backgroundColor() => const Color(0xFF211F30);
@@ -111,6 +115,10 @@ class PixelAdventure extends FlameGame
   // Có delay nhẹ để tránh giật lag
   void _loadLevel() {
     Future.delayed(const Duration(milliseconds: 100), () {
+      // Reset checkpoint khi chuyển level
+      checkpointPosition = null;
+      hasReachedCheckpoint = false;
+      
       // Xóa level cũ
       removeWhere((component) => component is Level);
 
@@ -123,6 +131,21 @@ class PixelAdventure extends FlameGame
       // Cập nhật Camera vào thế giới mới
       cam.world = world;
       add(world);
+
+      // Thêm lại các control buttons nếu cần
+      if (showMobileControls) {
+        // Xóa buttons cũ trong viewport
+        cam.viewport.removeWhere((component) => 
+          component is JoystickComponent || 
+          component is JumpButton || 
+          component is PauseButton
+        );
+        
+        // Thêm lại buttons mới
+        addJoystick();
+        addJumpButton();
+        addPauseButton();
+      }
     });
   }
 
@@ -155,10 +178,14 @@ class PixelAdventure extends FlameGame
     cam.viewport.add(PauseButton());
   }
 
+  bool _joystickActive = false;
+
   void updateJoystick() {
-    // Only update player movement if joystick is actually being used
-    // This prevents joystick from overriding keyboard input
+    // Check if joystick is being used
     if (joystick.direction != JoystickDirection.idle) {
+      _joystickActive = true;
+      
+      // Update player movement based on joystick direction
       switch (joystick.direction) {
         case JoystickDirection.left:
         case JoystickDirection.upLeft:
@@ -173,7 +200,13 @@ class PixelAdventure extends FlameGame
         default:
           break;
       }
+    } else if (_joystickActive) {
+      // Joystick was active but now released
+      player.horizontalMovement = 0;
+      _joystickActive = false;
     }
+    // If joystick was never active, don't touch horizontalMovement
+    // This allows keyboard input to work
   }
 
   @override

@@ -4,7 +4,6 @@ import 'package:ct312h_project/components/pixel_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/widgets.dart';
-import 'package:flame/sprite.dart';
 import 'package:flame/game.dart';
 
 class CharacterSelection extends StatefulWidget {

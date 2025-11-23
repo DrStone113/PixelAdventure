@@ -105,6 +105,21 @@ class DatabaseService {
     );
   }
 
+  // Lấy high score của level
+  static Future<int> getHighScore(String levelName) async {
+    final db = await database;
+    final result = await db.query(
+      'local_scores',
+      columns: ['MAX(score) as max_score'],
+      where: 'level_name = ?',
+      whereArgs: [levelName],
+    );
+    if (result.isNotEmpty && result.first['max_score'] != null) {
+      return result.first['max_score'] as int;
+    }
+    return 0;
+  }
+
   // Lưu setting
   static Future<void> saveSetting(String key, String value) async {
     final db = await database;

@@ -72,7 +72,7 @@ class MainMenu extends StatelessWidget {
                         imagePath: 'assets/images/Menu/Buttons/Achievements.png',
                         size: 64,
                         onPressed: () {
-                          game.overlays.remove('MainMenu');
+                          // Không remove MainMenu để giữ background
                           game.overlays.add('Achievements');
                         },
                       ),
@@ -84,7 +84,7 @@ class MainMenu extends StatelessWidget {
                         imagePath: 'assets/images/Menu/Buttons/Leaderboard.png',
                         size: 64,
                         onPressed: () {
-                          game.overlays.remove('MainMenu');
+                          // Không remove MainMenu để giữ background
                           game.overlays.add('Profile');
                         },
                       ),
@@ -98,7 +98,7 @@ class MainMenu extends StatelessWidget {
                     imagePath: 'assets/images/Menu/Buttons/Settings.png',
                     size: 64,
                     onPressed: () {
-                      game.overlays.remove('MainMenu');
+                      // Không remove MainMenu để giữ background
                       game.overlays.add('Settings');
                     },
                   ),

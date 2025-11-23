@@ -82,10 +82,15 @@ class Level extends World
       for (final spawnPoint in spawnPointsLayer.objects) {
         switch (spawnPoint.class_) {
           case 'Player':
-            player.position = Vector2(spawnPoint.x, spawnPoint.y);
-            player.startingPosition = Vector2(spawnPoint.x, spawnPoint.y);
+            // Nếu có checkpoint, spawn tại checkpoint, nếu không thì spawn tại vị trí ban đầu
+            if (game.hasReachedCheckpoint && game.checkpointPosition != null) {
+              player.position = game.checkpointPosition!.clone();
+              player.startingPosition = game.checkpointPosition!.clone();
+            } else {
+              player.position = Vector2(spawnPoint.x, spawnPoint.y);
+              player.startingPosition = Vector2(spawnPoint.x, spawnPoint.y);
+            }
             player.scale.x = 1;
-            player.reachedCheckpoint = false;
             player.velocity = Vector2.zero();
             add(player);
             break;

@@ -41,16 +41,20 @@ class Checkpoint extends SpriteAnimationComponent
     Set<Vector2> intersectionPoints,
     PositionComponent other,
   ) {
-    if (other is Player && !reachedCheckpoint) _reachedCheckpoint(other);
+    if (other is Player && !reachedCheckpoint) _reachedCheckpoint();
     super.onCollisionStart(intersectionPoints, other);
   }
 
-  void _reachedCheckpoint(Player player) async {
+  void _reachedCheckpoint() async {
     reachedCheckpoint = true;
 
     if (game.playSounds) {
       FlameAudio.play('collect_fruit.wav', volume: game.soundVolume);
     }
+    
+    // Lưu checkpoint position vào game
+    game.checkpointPosition = Vector2(position.x, position.y);
+    game.hasReachedCheckpoint = true;
 
     // Chạy animation cờ bay ra
     animation = SpriteAnimation.fromFrameData(

@@ -7,18 +7,26 @@ class PauseButton extends SpriteComponent
     with HasGameReference<PixelAdventure>, TapCallbacks {
   PauseButton();
 
-  final margin = 32;
-  final buttonSize = 48;
+  final margin = 32.0;
+  final buttonSize = 48.0;
 
   @override
   FutureOr<void> onLoad() {
     sprite = Sprite(game.images.fromCache('Menu/Buttons/Settings.png'));
+    
+    // Set priority cao để hiển thị trên cùng
+    priority = 1000;
+    
+    // Set anchor và size
+    anchor = Anchor.topRight;
+    size = Vector2.all(buttonSize);
+    
+    // Tính vị trí dựa trên viewport
     position = Vector2(
-      game.size.x - margin - buttonSize,
-      margin.toDouble(),
+      game.cam.viewport.virtualSize.x - margin,
+      margin,
     );
-    size = Vector2.all(buttonSize.toDouble());
-    priority = 10;
+    
     return super.onLoad();
   }
 

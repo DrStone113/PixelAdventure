@@ -97,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   size: 40,
                   onPressed: () {
                     widget.game.overlays.remove('Profile');
-                    widget.game.overlays.add('MainMenu');
+                    // MainMenu vẫn ở phía sau, không cần add lại
                   },
                 ),
               ),

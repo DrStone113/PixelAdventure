@@ -15,7 +15,7 @@ class NotificationService {
     // Khởi tạo timezone
     tz.initializeTimeZones();
 
-    // Android settings
+    // Android settings - using app launcher icon for notifications
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
@@ -73,6 +73,8 @@ class NotificationService {
       importance: Importance.high,
       priority: Priority.high,
       playSound: true,
+      icon: '@mipmap/ic_launcher',
+      largeIcon: DrawableResourceAndroidBitmap('@mipmap/ic_launcher'),
     );
 
     const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(

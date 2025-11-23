@@ -90,7 +90,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                             size: 32,
                             onPressed: () {
                               widget.game.overlays.remove('Achievements');
-                              widget.game.overlays.add('MainMenu');
+                              // MainMenu vẫn ở phía sau, không cần add lại
                             },
                           ),
                           const Expanded(

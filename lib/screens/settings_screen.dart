@@ -272,7 +272,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       size: 40,
                       onPressed: () {
                         widget.game.overlays.remove('Settings');
-                        widget.game.overlays.add('MainMenu');
+                        // Nếu đang trong pause menu thì không add MainMenu
+                        if (!widget.game.overlays.isActive('PauseMenu')) {
+                          widget.game.overlays.add('MainMenu');
+                        }
                       },
                     ),
                   ),
