@@ -55,6 +55,17 @@ class Chicken extends SpriteAnimationGroupComponent
     super.update(dt);
   }
 
+  @override
+  void onCollisionStart(
+    Set<Vector2> intersectionPoints,
+    PositionComponent other,
+  ) {
+    if (other is Player) {
+      collidedWithPlayer();
+    }
+    super.onCollisionStart(intersectionPoints, other);
+  }
+
   void _loadAllAnimations() {
     _idleAnimation = _spriteAnimation('Idle', 13);
     _runAnimation = _spriteAnimation('Run', 14);
@@ -133,9 +144,8 @@ class Chicken extends SpriteAnimationGroupComponent
       await animationTicker?.completed;
       removeFromParent();
     } else {
-      // Logic: Nếu va chạm ngang -> Người chơi chết
-      // Gọi hàm respawn của player (cần mở public hàm này bên Player)
-      player.respawn();
+      // Logic: Nếu va chạm ngang -> Người chơi mất máu
+      player.takeDamage();
     }
   }
 }

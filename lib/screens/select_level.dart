@@ -136,24 +136,24 @@ class _SelectLevelState extends State<SelectLevel> {
           : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        width: 150,
+        width: 170,
         decoration: BoxDecoration(
           color: isUnlocked
               ? (hasPlayed
-                  ? const Color(0xFFFFE66D).withValues(alpha: 0.3)
-                  : const Color(0xFF3D6B1F).withValues(alpha: 0.5))
-              : const Color(0xFF1A3010).withValues(alpha: 0.5),
-          borderRadius: BorderRadius.circular(16),
+                  ? const Color(0xFF4A90E2).withValues(alpha: 0.3)
+                  : const Color(0xFF2E5C8A).withValues(alpha: 0.5))
+              : const Color(0xFF1A3040).withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isUnlocked
-                ? (hasPlayed ? const Color(0xFFFFD700) : const Color(0xFF5A8A2F))
+                ? (hasPlayed ? const Color(0xFF4A90E2) : const Color(0xFF5A8A2F))
                 : Colors.grey,
-            width: hasPlayed ? 3 : 2,
+            width: hasPlayed ? 4 : 3,
           ),
           boxShadow: hasPlayed
               ? [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withValues(alpha: 0.6),
+                    color: const Color(0xFF4A90E2).withValues(alpha: 0.5),
                     blurRadius: 15,
                     spreadRadius: 1,
                   )
@@ -165,28 +165,30 @@ class _SelectLevelState extends State<SelectLevel> {
           children: [
             const SizedBox(height: 12),
 
-            // Level icon
+            // Level icon - TO HƠN
             Container(
-              width: 100,
-              height: 100,
+              width: 130,
+              height: 130,
               decoration: BoxDecoration(
                 color: isUnlocked
                     ? (hasPlayed
-                        ? const Color(0xFFFFE66D).withValues(alpha: 0.2)
+                        ? const Color(0xFF4A90E2).withValues(alpha: 0.2)
                         : Colors.black.withValues(alpha: 0.3))
                     : Colors.black.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
                   Opacity(
                     opacity: isUnlocked ? 1.0 : 0.3,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
                       child: Image.asset(
                         'assets/images/Menu/Levels/${levelNumber.toString().padLeft(2, '0')}.png',
-                        fit: BoxFit.contain,
+                        width: 130,
+                        height: 130,
+                        fit: BoxFit.cover,
                         filterQuality: FilterQuality.none,
                       ),
                     ),
@@ -208,24 +210,23 @@ class _SelectLevelState extends State<SelectLevel> {
               ),
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
 
-            // Level name
+            // Level name - TO HƠN
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: Text(
                 'Level $levelNumber',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: isUnlocked
-                      ? (hasPlayed ? const Color(0xFF5A8A2F) : Colors.white)
-                      : Colors.grey,
-                  fontSize: 14,
+                  color: isUnlocked ? Colors.white : Colors.grey,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   shadows: const [
                     Shadow(
-                      offset: Offset(1, 1),
+                      offset: Offset(2, 2),
                       color: Colors.black,
+                      blurRadius: 3,
                     ),
                   ],
                 ),
@@ -234,34 +235,55 @@ class _SelectLevelState extends State<SelectLevel> {
 
             const SizedBox(height: 6),
 
-            // Score or status
+            // Stars display - TO HƠN
             if (isUnlocked)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    hasPlayed ? Icons.star : Icons.star_border,
-                    color: hasPlayed ? const Color(0xFFFFD700) : Colors.grey,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    hasPlayed ? '$score pts' : 'New',
-                    style: TextStyle(
-                      color: hasPlayed ? const Color(0xFFFFD700) : Colors.white70,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      shadows: const [
-                        Shadow(
-                          offset: Offset(1, 1),
-                          color: Colors.black,
+              FutureBuilder<int>(
+                future: DatabaseService.getLevelStars(widget.game.levelNames[levelIndex]),
+                builder: (context, snapshot) {
+                  final stars = snapshot.data ?? 0;
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(3, (starIndex) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Icon(
+                          starIndex < stars ? Icons.star : Icons.star_border,
+                          color: starIndex < stars ? const Color(0xFFFFA500) : Colors.grey,
+                          size: 22,
+                          shadows: const [
+                            Shadow(
+                              offset: Offset(1, 1),
+                              color: Colors.black,
+                              blurRadius: 2,
+                            ),
+                          ],
                         ),
-                      ],
+                      );
+                    }),
+                  );
+                },
+              ),
+            
+            const SizedBox(height: 4),
+            
+            // Score - TO HƠN
+            if (isUnlocked && hasPlayed)
+              Text(
+                '$score pts',
+                style: const TextStyle(
+                  color: Color(0xFFFFA500),
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  shadows: [
+                    Shadow(
+                      offset: Offset(1, 1),
+                      color: Colors.black,
+                      blurRadius: 2,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               )
-            else
+            else if (!isUnlocked)
               Text(
                 'Locked',
                 style: TextStyle(
@@ -276,7 +298,7 @@ class _SelectLevelState extends State<SelectLevel> {
                 ),
               ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
           ],
         ),
       ),

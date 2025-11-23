@@ -41,7 +41,8 @@ class JumpButton extends SpriteComponent
   @override
   void onTapDown(TapDownEvent event) {
     print("DEBUG: Đã bấm vào nút Jump!"); // In ra để biết có bấm trúng không
-    if (game.player.isOnGround) {
+    // Cho phép nhảy nếu còn lượt nhảy (bao gồm cả double jump)
+    if (game.player.jumpCount < game.player.maxJumps) {
       game.player.hasJumped = true;
     }
     super.onTapDown(event);

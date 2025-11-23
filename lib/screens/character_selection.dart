@@ -55,6 +55,7 @@ class _CharacterSelectionState extends State<CharacterSelection>
   Future<void> _saveAndContinue() async {
     await DatabaseService.saveSetting('selectedCharacter', _selectedCharacter);
     widget.game.player.character = _selectedCharacter;
+    widget.game.player.reloadAnimations(); // Reload animations với character mới
 
     if (mounted) {
       widget.game.overlays.remove('CharacterSelection');

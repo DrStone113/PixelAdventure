@@ -60,6 +60,7 @@ flutter:
     - assets/images/Items/Fruits/
     - assets/images/Items/Checkpoints/Checkpoint/
     - assets/images/Items/Checkpoints/End/
+    - assets/images/Items/Stars/
     - assets/images/Traps/Saw/
     - assets/images/Traps/Spikes/
     - assets/images/Menu/Buttons/

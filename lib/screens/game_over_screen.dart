@@ -19,7 +19,7 @@ class GameOverScreen extends StatelessWidget {
       body: Center(
         child: Container(
           width: containerWidth,
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: const Color(0xFF2D5016), // Dark green background
             borderRadius: BorderRadius.circular(12),
@@ -30,7 +30,7 @@ class GameOverScreen extends StatelessWidget {
             children: [
               // 1. TIÊU ĐỀ
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFF3D6B1F),
                   borderRadius: BorderRadius.circular(8),
@@ -40,19 +40,19 @@ class GameOverScreen extends StatelessWidget {
                   'LEVEL\nCOMPLETED!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFFFFE66D),
-                    height: 1.2,
+                    height: 1.1,
                   ),
                 ),
               ),
               
-              const SizedBox(height: 32),
+              const SizedBox(height: 12),
 
               // 2. HIỂN THỊ ĐIỂM
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: const Color(0xFF3D6B1F),
                   borderRadius: BorderRadius.circular(8),
@@ -64,15 +64,15 @@ class GameOverScreen extends StatelessWidget {
                       'SCORE',
                       style: TextStyle(
                         color: Color(0xFFD4E89E),
-                        fontSize: 20,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     Text(
                       '${game.score}',
                       style: const TextStyle(
-                        fontSize: 56,
+                        fontSize: 40,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFFFFE66D),
                       ),
@@ -81,7 +81,7 @@ class GameOverScreen extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 16),
 
               // 3. BUTTONS ROW
               Row(
@@ -90,31 +90,14 @@ class GameOverScreen extends StatelessWidget {
                   // Restart button
                   PixelButton(
                     imagePath: 'assets/images/Menu/Buttons/Restart.png',
-                    size: 64,
+                    size: 56,
                     onPressed: () {
                       game.overlays.remove('GameOver');
                       game.score = 0;
+                      game.player.currentHealth = game.player.maxHealth;
+                      game.updateHealthDisplay();
                       game.loadLevelSpecific(game.currentLevelIndex);
                       game.resumeEngine();
-                    },
-                  ),
-                  
-                  const SizedBox(width: 20),
-                  
-                  // Next button
-                  PixelButton(
-                    imagePath: 'assets/images/Menu/Buttons/Next.png',
-                    size: 64,
-                    onPressed: () {
-                      game.overlays.remove('GameOver');
-                      game.score = 0;
-                      if (game.currentLevelIndex < game.levelNames.length - 1) {
-                        game.currentLevelIndex++;
-                        game.loadLevelSpecific(game.currentLevelIndex);
-                        game.resumeEngine();
-                      } else {
-                        game.overlays.add('MainMenu');
-                      }
                     },
                   ),
                   
@@ -123,9 +106,11 @@ class GameOverScreen extends StatelessWidget {
                   // Close/Menu button
                   PixelButton(
                     imagePath: 'assets/images/Menu/Buttons/Close.png',
-                    size: 64,
+                    size: 56,
                     onPressed: () {
                       game.score = 0;
+                      game.player.currentHealth = game.player.maxHealth;
+                      game.updateHealthDisplay();
                       game.overlays.remove('GameOver');
                       game.overlays.add('MainMenu');
                     },

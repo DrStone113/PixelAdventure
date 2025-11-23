@@ -5,6 +5,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:ct312h_project/screens/scoreboard.dart';
 import 'package:ct312h_project/screens/game_over_screen.dart';
+import 'package:ct312h_project/screens/level_completed_screen.dart';
 import 'package:ct312h_project/screens/select_level.dart';
 import 'package:ct312h_project/screens/settings_screen.dart';
 import 'package:ct312h_project/screens/profile_screen.dart';
@@ -48,6 +49,8 @@ void main() async {
         },
         'GameOver': (context, game) =>
             GameOverScreen(game: game as PixelAdventure),
+        'LevelCompleted': (context, game) =>
+            LevelCompletedScreen(game: game as PixelAdventure),
         'SelectLevel': (context, game) =>
             SelectLevel(game: game as PixelAdventure),
         'Settings': (context, game) =>

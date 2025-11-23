@@ -174,4 +174,32 @@ class DatabaseService {
     );
     return result.isNotEmpty;
   }
+  
+  // Lưu số sao của level
+  static Future<void> saveLevelStars(String levelName, int stars) async {
+    final db = await database;
+    await db.insert(
+      'game_settings',
+      {
+        'key': 'stars_$levelName',
+        'value': stars.toString(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+  
+  // Lấy số sao của level
+  static Future<int> getLevelStars(String levelName) async {
+    final db = await database;
+    final result = await db.query(
+      'game_settings',
+      where: 'key = ?',
+      whereArgs: ['stars_$levelName'],
+    );
+    
+    if (result.isNotEmpty) {
+      return int.parse(result.first['value'] as String);
+    }
+    return 0;
+  }
 }

@@ -3,6 +3,7 @@ import 'package:ct312h_project/components/player.dart';
 import 'package:ct312h_project/components/level.dart';
 import 'package:ct312h_project/components/jump_button.dart';
 import 'package:ct312h_project/components/pause_button.dart';
+import 'package:ct312h_project/components/health_bar.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
@@ -27,6 +28,11 @@ class PixelAdventure extends FlameGame
   // Checkpoint system
   Vector2? checkpointPosition;
   bool hasReachedCheckpoint = false;
+  
+  // Star rating system
+  int totalFruitsInLevel = 0;
+  int collectedFruits = 0;
+  bool tookDamage = false;
 
   @override
   Color backgroundColor() => const Color(0xFF211F30);
@@ -35,6 +41,7 @@ class PixelAdventure extends FlameGame
   late CameraComponent cam;
   Player player = Player(character: 'Pink Man');
   late JoystickComponent joystick;
+  late HealthBar healthBar;
 
   bool showMobileControls = true;
   bool playSounds = false; // Tắt âm thanh tạm thời nếu gặp lỗi codec
@@ -56,7 +63,13 @@ class PixelAdventure extends FlameGame
     // 1. Load toàn bộ ảnh
     await images.loadAllImages();
 
-    // 2. Load âm thanh (với error handling)
+    // 2. Load character đã lưu từ database
+    final savedCharacter = await DatabaseService.getSetting('selectedCharacter');
+    if (savedCharacter != null) {
+      player.character = savedCharacter;
+    }
+
+    // 3. Load âm thanh (với error handling)
     if (playSounds) {
       try {
         // Preload audio files
@@ -75,18 +88,21 @@ class PixelAdventure extends FlameGame
       }
     }
 
-    // 3. KHỞI TẠO MÀN CHƠI ĐẦU TIÊN (Làm trực tiếp ở đây để có Camera ngay)
+    // 4. KHỞI TẠO MÀN CHƠI ĐẦU TIÊN (Làm trực tiếp ở đây để có Camera ngay)
     // Nếu gọi _loadLevel() ở đây sẽ bị delay -> Camera chưa có -> Lỗi addJoystick
     _initFirstLevel();
 
-    // 4. Thêm nút điều khiển (Lúc này cam đã có rồi nên an toàn)
+    // 5. Thêm nút điều khiển (Lúc này cam đã có rồi nên an toàn)
     if (showMobileControls) {
       addJoystick();
       addJumpButton();
       addPauseButton();
     }
+    
+    // 5.5. Thêm health bar
+    addHealthBar();
 
-    // 5. Hiện Menu và Pause Game
+    // 6. Hiện Menu và Pause Game
     overlays.add('MainMenu');
     pauseEngine();
 
@@ -119,6 +135,10 @@ class PixelAdventure extends FlameGame
       checkpointPosition = null;
       hasReachedCheckpoint = false;
       
+      // Reset star tracking
+      collectedFruits = 0;
+      tookDamage = false;
+      
       // Xóa level cũ
       removeWhere((component) => component is Level);
 
@@ -138,7 +158,8 @@ class PixelAdventure extends FlameGame
         cam.viewport.removeWhere((component) => 
           component is JoystickComponent || 
           component is JumpButton || 
-          component is PauseButton
+          component is PauseButton ||
+          component is HealthBar
         );
         
         // Thêm lại buttons mới
@@ -146,6 +167,13 @@ class PixelAdventure extends FlameGame
         addJumpButton();
         addPauseButton();
       }
+      
+      // Thêm lại health bar
+      addHealthBar();
+      
+      // Reset health của player
+      player.currentHealth = player.maxHealth;
+      updateHealthDisplay();
     });
   }
 
@@ -176,6 +204,32 @@ class PixelAdventure extends FlameGame
 
   void addPauseButton() {
     cam.viewport.add(PauseButton());
+  }
+  
+  void addHealthBar() {
+    healthBar = HealthBar(
+      position: Vector2(10, 10),
+    );
+    cam.viewport.add(healthBar);
+  }
+  
+  void updateHealthDisplay() {
+    healthBar.updateHealth(player.currentHealth);
+  }
+  
+  int calculateStars() {
+    // 3 sao: Ăn đủ quả + không mất HP
+    if (collectedFruits >= totalFruitsInLevel && !tookDamage) {
+      return 3;
+    }
+    // 2 sao: Ăn đủ quả nhưng mất HP
+    else if (collectedFruits >= totalFruitsInLevel && tookDamage) {
+      return 2;
+    }
+    // 1 sao: Chưa ăn đủ quả hoặc mất HP
+    else {
+      return 1;
+    }
   }
 
   bool _joystickActive = false;
@@ -222,7 +276,7 @@ class PixelAdventure extends FlameGame
     print("Level Complete!");
 
     // 1. Hiện màn hình kết quả
-    overlays.add('GameOver');
+    overlays.add('LevelCompleted');
 
     // 2. Lưu điểm
     int currentScore = score;
@@ -239,6 +293,10 @@ class PixelAdventure extends FlameGame
       score: currentScore,
       levelName: levelNames[currentLevelIndex],
     );
+    
+    // Lưu số sao đạt được
+    final stars = calculateStars();
+    await DatabaseService.saveLevelStars(levelNames[currentLevelIndex], stars);
     
     // 3. Hiển thị notification
     await NotificationService.showLevelCompleted(
