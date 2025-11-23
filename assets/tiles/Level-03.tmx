@@ -38,23 +38,23 @@
   <object id="26" x="16" y="16" width="16" height="320"/>
   <object id="28" x="32" y="288" width="112" height="48"/>
   <object id="359" x="32.8913" y="271.348" width="14.5" height="16"/>
-  <object id="395" x="32.5" y="144" width="47" height="4"/>
-  <object id="396" x="32.5" y="193" width="47" height="4"/>
-  <object id="397" x="32" y="239.5" width="47" height="4"/>
-  <object id="398" x="129" y="192.5" width="47" height="4"/>
-  <object id="399" x="127.5" y="145" width="47" height="4"/>
-  <object id="400" x="128.5" y="96.5" width="47" height="4"/>
-  <object id="401" x="273" y="240" width="47" height="4"/>
-  <object id="402" x="368" y="207.5" width="47" height="4"/>
-  <object id="403" x="369.5" y="160" width="47" height="4"/>
-  <object id="404" x="369" y="113" width="47" height="4"/>
-  <object id="405" x="449.5" y="176" width="47" height="4"/>
-  <object id="406" x="448.5" y="128.5" width="47" height="4"/>
-  <object id="407" x="449.5" y="80.5" width="47" height="4"/>
-  <object id="408" x="561" y="144" width="47" height="4"/>
-  <object id="409" x="560.5" y="192.5" width="47" height="4"/>
-  <object id="410" x="560.5" y="240" width="47" height="4"/>
-  <object id="411" x="561.5" y="287.5" width="47" height="4"/>
+  <object id="395" type="Platform" x="32.5" y="144" width="47" height="4"/>
+  <object id="396" type="Platform" x="32.5" y="193" width="47" height="4"/>
+  <object id="397" type="Platform" x="32" y="239.5" width="47" height="4"/>
+  <object id="398" type="Platform" x="129" y="192.5" width="47" height="4"/>
+  <object id="399" type="Platform" x="127.5" y="145" width="47" height="4"/>
+  <object id="400" type="Platform" x="128.5" y="96.5" width="47" height="4"/>
+  <object id="401" type="Platform" x="273" y="240" width="47" height="4"/>
+  <object id="402" type="Platform" x="368" y="207.5" width="47" height="4"/>
+  <object id="403" type="Platform" x="369.5" y="160" width="47" height="4"/>
+  <object id="404" type="Platform" x="369" y="113" width="47" height="4"/>
+  <object id="405" type="Platform" x="449.5" y="176" width="47" height="4"/>
+  <object id="406" type="Platform" x="448.5" y="128.5" width="47" height="4"/>
+  <object id="407" type="Platform" x="449.5" y="80.5" width="47" height="4"/>
+  <object id="408" type="Platform" x="561" y="144" width="47" height="4"/>
+  <object id="409" type="Platform" x="560.5" y="192.5" width="47" height="4"/>
+  <object id="410" type="Platform" x="560.5" y="240" width="47" height="4"/>
+  <object id="411" type="Platform" x="561.5" y="287.5" width="47" height="4"/>
   <object id="412" x="544.5" y="97" width="64" height="4"/>
  </objectgroup>
  <objectgroup id="3" name="Spawnpoints" offsetx="0" offsety="-4.34783">

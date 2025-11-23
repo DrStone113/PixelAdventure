@@ -10,6 +10,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
 import 'package:flame_audio/flame_audio.dart';
+import 'package:flame_tiled/flame_tiled.dart';
 import 'package:flutter/material.dart';
 import 'package:ct312h_project/services/score_service.dart';
 import 'package:ct312h_project/services/database_service.dart';
@@ -24,7 +25,7 @@ class PixelAdventure extends FlameGame
         TapCallbacks {
   // --- QUẢN LÝ ĐIỂM VÀ LEVEL ---
   int score = 0;
-  List<String> levelNames = List.generate(50, (index) => 'Level-${(index + 1).toString().padLeft(2, '0')}');
+  List<String> levelNames = [];
   int currentLevelIndex = 0;
   
   // Checkpoint system
@@ -62,10 +63,40 @@ class PixelAdventure extends FlameGame
     }
   }
 
+  // Tự động phát hiện số lượng level có trong assets
+  Future<void> _detectAvailableLevels() async {
+    levelNames.clear();
+    int levelIndex = 1;
+    
+    // Thử load từng level cho đến khi gặp lỗi
+    while (levelIndex <= 100) { // Giới hạn tối đa 100 level để tránh vòng lặp vô hạn
+      final levelName = 'Level-${levelIndex.toString().padLeft(2, '0')}';
+      try {
+        // Thử load TiledComponent để kiểm tra file có tồn tại không
+        final testLevel = await TiledComponent.load('$levelName.tmx', Vector2.all(16));
+        levelNames.add(levelName);
+        levelIndex++;
+      } catch (e) {
+        // Không tìm thấy level này, dừng lại
+        break;
+      }
+    }
+    
+    // Nếu không tìm thấy level nào, mặc định có 3 level
+    if (levelNames.isEmpty) {
+      levelNames = List.generate(3, (index) => 'Level-${(index + 1).toString().padLeft(2, '0')}');
+    }
+    
+    print("Đã phát hiện ${levelNames.length} level");
+  }
+
   @override
   Future<void> onLoad() async {
     // 1. Load toàn bộ ảnh
     await images.loadAllImages();
+    
+    // 1.5. Tự động phát hiện số level
+    await _detectAvailableLevels();
 
     // 2. Load character đã lưu từ database
     final savedCharacter = await DatabaseService.getSetting('selectedCharacter');

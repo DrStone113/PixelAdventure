@@ -102,6 +102,9 @@ class LevelCompletedScreen extends StatelessWidget {
                       game.tookDamage = false;
                       game.player.currentHealth = game.player.maxHealth;
                       game.updateHealthDisplay();
+                      // Reset checkpoint khi restart
+                      game.checkpointPosition = null;
+                      game.hasReachedCheckpoint = false;
                       game.loadLevelSpecific(game.currentLevelIndex);
                       game.resumeEngine();
                     },
@@ -120,6 +123,9 @@ class LevelCompletedScreen extends StatelessWidget {
                       game.tookDamage = false;
                       game.player.currentHealth = game.player.maxHealth;
                       game.updateHealthDisplay();
+                      // Reset checkpoint khi chuyển màn
+                      game.checkpointPosition = null;
+                      game.hasReachedCheckpoint = false;
                       if (game.currentLevelIndex < game.levelNames.length - 1) {
                         game.currentLevelIndex++;
                         game.loadLevelSpecific(game.currentLevelIndex);
